@@ -7,6 +7,7 @@ import { Home } from "./pages/Home";
 import { Support } from "./pages/Support";
 import { Legal } from "./pages/Legal";
 import { NotFound } from "./pages/NotFound";
+import { BetaInstall } from "./pages/BetaInstall";
 
 // basename comes from Vite `base` (site.config.ts), without the trailing slash.
 const basename = import.meta.env.BASE_URL.replace(/\/$/, "");
@@ -20,6 +21,7 @@ createRoot(document.getElementById("root")!).render(
           <Route path="support" element={<Support />} />
           <Route path="privacy" element={<Legal doc="privacy" />} />
           <Route path="terms" element={<Legal doc="terms" />} />
+          <Route path="installation-beta" element={<BetaInstall />} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>

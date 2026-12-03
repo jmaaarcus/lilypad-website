@@ -10,4 +10,5 @@ export const ROUTES = [
   { path: "/support", title: "Support | Lilypad" },
   { path: "/privacy", title: "Privacy Policy | Lilypad" },
   { path: "/terms", title: "Terms of Service | Lilypad" },
+  { path: "/installation-beta", title: "Cài bản beta Lilypad qua TestFlight | Lilypad" },
 ] as const;
