@@ -7,6 +7,7 @@ import { PricingFaqSection, PricingSection } from "../components/PricingSection"
 import { Reveal } from "../components/Reveal";
 import { Section } from "../components/Section";
 import { SHOTS, type Shot } from "../content/screenshots";
+import { YEARLY_PRICE } from "../content/pricing";
 import { MAC_DOWNLOAD_URL, MAC_RELEASES_URL } from "../content/site";
 
 const HeroScene = lazy(() => import("../components/HeroScene"));
@@ -50,7 +51,7 @@ class SceneBoundary extends Component<{ children: ReactNode; onError: () => void
 
 const FACTS = [
   { value: "Free", label: "3 notebooks and 1 whiteboard" },
-  { value: "$9.99", label: "a year for Pro" },
+  { value: YEARLY_PRICE, label: "per year on iPad (US reference)" },
   { value: "iPadOS 18", label: "or later" },
   { value: "0", label: "ads or trackers" },
 ];
@@ -147,12 +148,12 @@ const SHOWCASES: ShowcaseData[] = [
     icon: BookOpenText,
     eyebrow: "Read",
     title: "Stay with the page.",
-    lead: "Outlines, search and text recognition get you to the part you need.",
+    lead: "Find a passage in a PDF or jump to a chapter from the outline.",
     shot: SHOTS.pdf,
     tiles: [
-      { title: "Automatic outlines", body: "Lilypad builds an outline from a PDF's contents or its detected headings." },
-      { title: "Search and jump", body: "Search for a word, jump to the match and see it highlighted on the page." },
-      { title: "Text recognition", body: "Scanned pages can be read with text recognition that runs right on your iPad." },
+      { title: "Automatic outlines", body: "In PDFs with selectable text, Lilypad can build an outline from the table of contents or clear headings." },
+      { title: "Search and jump", body: "Search selectable PDF text and jump to a highlighted match. Handwriting and image-only scans are not searchable." },
+      { title: "Your own outline", body: "Add an outline entry to any page, including handwritten pages you insert between PDF pages." },
     ],
   },
   {
@@ -175,10 +176,10 @@ const SHOWCASES: ShowcaseData[] = [
     icon: Cube,
     eyebrow: "Shape",
     title: "Give complex ideas a shape.",
-    lead: "Graphs, geometry and 3D shapes live on the same page as your working.",
+    lead: "Build a figure, rotate it and keep it beside your written solution.",
     shot: SHOTS.stem,
     tiles: [
-      { title: "Graphs", body: "Plot a graph right on the page and keep it next to your written steps." },
+      { title: "Intersections", body: "Mark where lines and planes meet in three dimensions." },
       { title: "Geometry", body: "Draw a geometry problem with tools made for clean, exact shapes." },
       { title: "3D shapes", body: "Add cubes, cylinders, cones and other solids, then turn them to see every side." },
     ],
@@ -215,9 +216,9 @@ function Showcase({ id, tone, icon, eyebrow, title, lead, shot, tiles, edge, fli
 /* Privacy: three facts from the Privacy Policy. */
 
 const PRIVACY = [
-  { icon: Cloud, title: "Your notebooks stay yours.", body: "They are stored on your device and in iCloud, and we cannot see them." },
-  { icon: ShieldCheck, title: "Smart features run on your iPad.", body: "Search, text recognition, outlines and PDF processing happen on your device." },
-  { icon: EyeSlash, title: "No ads. No tracking.", body: "Lilypad has no advertising, no analytics tools and no third-party tracking." },
+  { icon: Cloud, title: "Your notebooks stay yours.", body: "Your notes stay on your device and sync through your private iCloud database on compatible versions. Our billing service never receives them." },
+  { icon: ShieldCheck, title: "Search runs on your device.", body: "PDF search, outline generation and PDF processing happen on your device." },
+  { icon: EyeSlash, title: "No ads or ad tracking.", body: "We use account and payment information to run Lilypad. We never sell it or use it for advertising." },
 ];
 
 function Privacy() {

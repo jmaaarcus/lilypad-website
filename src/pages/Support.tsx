@@ -19,13 +19,25 @@ const SUPPORT_FAQ: FaqItem[] = [
   },
   {
     q: "How do I cancel Pro?",
-    a: "Apple manages subscriptions. Open Settings, tap your name, then Subscriptions and Lilypad Pro. Turn off auto-renew at least 24 hours before the current period ends. You can still view and export your notebooks after Pro ends.",
+    a: "A Mac VietQR pass expires automatically. For an App Store subscription, open iPad Settings, tap your name, then Subscriptions → Lilypad Pro → Cancel Subscription. Deleting Lilypad or your account does not cancel Apple billing.",
+  },
+  {
+    q: "I paid but Pro is missing. What should I do?",
+    a: "Check that you signed in with the same Lilypad account. For an App Store purchase, try Restore Purchases on iPad. If your bank shows a completed VietQR transfer, do not pay again. Email us the order reference, amount and payment time. Never send passwords, one-time codes or full bank details.",
+  },
+  {
+    q: "Where can I request a refund?",
+    a: (
+      <>
+        For App Store purchases, use <a href="https://reportaproblem.apple.com/" className="text-accent underline underline-offset-4">Apple’s refund portal</a>. For a Mac VietQR payment, email <a className="text-accent underline underline-offset-4" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> with your order reference.
+      </>
+    ),
   },
   {
     q: "How do I delete my account and notebooks?",
     a: (
       <>
-        In Lilypad, go to Settings → Account → Delete Account. This removes your account and sessions from our server, revokes Sign in with Apple, and deletes your notebooks from your device and iCloud. Export any notebooks you want to keep as .llpd files first. The full details are in the{" "}
+        In Lilypad, go to Settings → Account → Delete Account. Export your notebooks first. Deletion removes the account and can erase local and synced notebooks. It does not cancel App Store subscriptions or remove all payment records. The full details are in the{" "}
         <Link to="/privacy" className="text-accent underline underline-offset-4">Privacy Policy</Link>.
       </>
     ),

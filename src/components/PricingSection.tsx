@@ -1,5 +1,5 @@
 import { Check, Question, Tag, X } from "@phosphor-icons/react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Link } from "react-router";
 import { Faq, type FaqItem } from "./Faq";
@@ -20,7 +20,7 @@ export function PricingSection() {
   const [period, setPeriod] = useState<PeriodId>("yearly");
 
   return (
-    <Section id="pricing" tone="orange" icon={Tag} eyebrow="Pricing" title="Start with the essentials." lead="Pro adds more notebooks, more space and tools for deeper work.">
+    <Section id="pricing" tone="orange" icon={Tag} eyebrow="Pricing" title="Start with the essentials." lead="Use Pro on compatible devices with the same Lilypad account. Choose a billing period to see the price on each platform.">
         <div className="mt-10 flex md:mt-12">
           <BillingToggle value={period} onChange={setPeriod} />
         </div>
@@ -30,7 +30,7 @@ export function PricingSection() {
             <PlanCard
                 id="free"
                 name="Free"
-                description="A good place to start, with the essentials already included."
+                description="Open and export every page, even in longer PDFs."
                 price="$0"
                 unit="forever"
                 included="Included"
@@ -41,6 +41,11 @@ export function PricingSection() {
             <ProCard period={period} />
           </Reveal>
         </div>
+
+        <p className="mt-4 text-sm leading-relaxed text-ink-2">
+          iPad prices and savings use US reference rates. Savings compare the selected plan with monthly payments over the same period. Check the App Store for the price in your region.{" "}
+          <Link to="/terms#3-free-plan-lilypad-pro-and-billing" className="text-accent underline underline-offset-4">Billing and refunds</Link>
+        </p>
 
         <FreeVsPro />
         <Competitors />
@@ -105,21 +110,18 @@ function PlanCard({ id, name, description, price, unit, included, features, acce
       className={`relative flex h-full flex-col overflow-hidden rounded-card border bg-surface p-7 sm:p-8 ${accent ? "border-tone/40 shadow-[0_0_0_4px_color-mix(in_srgb,var(--tone)_10%,transparent)]" : "border-line"}`}
     >
       {accent && <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-[linear-gradient(90deg,var(--tone),var(--tone-2))]" />}
-      <div className="flex items-start justify-between gap-6">
+      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <h3 id={`${id}-plan-title`} className="title-card">{name}</h3>
         <p className="text-right" aria-live="polite" aria-atomic="true">
-          <AnimatePresence mode="popLayout" initial={false}>
-            <motion.span
-              key={price}
-              className="block text-5xl font-semibold tracking-[-0.05em] tabular-nums"
-              initial={reduce ? false : { opacity: 0, y: 14, rotateX: -60 }}
-              animate={{ opacity: 1, y: 0, rotateX: 0 }}
-              exit={reduce ? { opacity: 0 } : { opacity: 0, y: -14, rotateX: 60 }}
-              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            >
-              {price}
-            </motion.span>
-          </AnimatePresence>
+          <motion.span
+            key={price}
+            className="block text-5xl font-semibold tracking-[-0.05em] tabular-nums"
+            initial={reduce ? false : { y: 8, rotateX: -30 }}
+            animate={{ y: 0, rotateX: 0 }}
+            transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+          >
+            {price}
+          </motion.span>
           <span className="text-sm text-ink-3">{unit}</span>
         </p>
       </div>
@@ -137,19 +139,13 @@ function PlanCard({ id, name, description, price, unit, included, features, acce
   );
 }
 
-const MAC_PASS: Record<PeriodId, string> = {
-  monthly: "29,000 VND for one month",
-  quarterly: "79,000 VND for three months",
-  yearly: "249,000 VND for one year",
-};
-
 function ProCard({ period }: { period: PeriodId }) {
   const selected = PERIODS.find((item) => item.id === period)!;
   return (
     <PlanCard
       id="pro"
       name={`Pro ${selected.label}`}
-      description={`On Mac, pay ${MAC_PASS[period]} with VietQR. No automatic renewal.`}
+      description={`Mac · ${selected.macPrice} per ${selected.duration}. Pay once with VietQR. Your pass ends automatically.`}
       price={selected.price}
       unit={`per ${selected.duration} on iPad (US)`}
       included="Everything in Free, plus:"
@@ -243,8 +239,12 @@ function Competitors() {
 
 const PRICING_FAQ: FaqItem[] = [
   {
+    q: "Do I need to buy Pro again on Mac?",
+    a: "If you have an active Pro purchase, sign in with the same Lilypad account on a compatible version. If access is missing, restore the purchase on your iPad or contact support before paying again. Test purchases do not unlock the public Mac app.",
+  },
+  {
     q: "How does billing work?",
-    a: "On Mac, scan the VietQR code in Lilypad to pay for one month, three months or a year. There’s no automatic renewal. On iPad, Apple handles subscriptions and shows your local price before you confirm.",
+    a: "On Mac, scan the VietQR code in Lilypad to pay for one month, three months or a year. There’s no automatic renewal. On iPad, the App Store shows your local price before you confirm. Your subscription renews automatically until you cancel.",
   },
   {
     q: "How do I cancel Pro?",
