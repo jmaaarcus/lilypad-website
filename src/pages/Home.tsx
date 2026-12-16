@@ -1,4 +1,4 @@
-import { BookOpenText, Cloud, Columns, Cube, EyeSlash, ShieldCheck } from "@phosphor-icons/react";
+import { BookOpenText, Cloud, Columns, Cube, EyeSlash, GithubLogo, ShieldCheck } from "@phosphor-icons/react";
 import { motion, useInView, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { Component, Suspense, lazy, useCallback, useRef, useState, type ReactNode } from "react";
 import { AppStoreButton } from "../components/AppStoreButton";
@@ -7,7 +7,7 @@ import { PricingFaqSection, PricingSection } from "../components/PricingSection"
 import { Reveal } from "../components/Reveal";
 import { Section } from "../components/Section";
 import { SHOTS, type Shot } from "../content/screenshots";
-import { MAC_DOWNLOAD_URL } from "../content/site";
+import { MAC_DOWNLOAD_URL, MAC_RELEASES_URL } from "../content/site";
 
 const HeroScene = lazy(() => import("../components/HeroScene"));
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -80,10 +80,14 @@ function Hero() {
           </motion.h1>
           <motion.div variants={item} className="lg:max-w-[29rem] lg:pb-3">
             <p className="lede">Read PDFs, sketch ideas and take notes on iPad or Mac, even offline.</p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <AppStoreButton />
-              <a href={MAC_DOWNLOAD_URL} className="btn btn-primary h-12 px-5 text-sm">Download for Mac</a>
-              <a href="#pricing" className="btn btn-ghost h-12 px-5 text-sm">See Pricing</a>
+            <div className="mt-6 grid max-w-[29rem] grid-cols-[1.1fr_1fr] gap-3 min-[500px]:grid-cols-[max-content_1fr]">
+              <AppStoreButton className="col-span-2 min-[500px]:col-span-1" />
+              <a href={MAC_DOWNLOAD_URL} className="btn btn-primary h-12 px-1 text-sm">Download for Mac</a>
+              <a href={MAC_RELEASES_URL} className="btn btn-ghost h-12 px-1 text-sm" aria-label="View Mac builds on GitHub">
+                <GithubLogo size={18} weight="fill" aria-hidden="true" />
+                GitHub builds
+              </a>
+              <a href="#pricing" className="btn btn-ghost col-span-2 h-12 px-5 text-sm min-[500px]:col-span-1 min-[500px]:col-start-2 min-[500px]:row-start-1">See Pricing</a>
             </div>
             <p className="mt-3 text-xs text-ink-2">Mac download · Apple silicon · macOS 15 or later · Automatic updates</p>
           </motion.div>
