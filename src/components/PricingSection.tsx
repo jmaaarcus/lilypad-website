@@ -86,7 +86,7 @@ function BillingToggle({ value, onChange }: { value: PeriodId; onChange: (period
           >
             {active && <motion.span layoutId="billing-pill" className="absolute inset-0 rounded-[8px] border border-line bg-surface shadow-soft" transition={{ type: "spring", stiffness: 380, damping: 32 }} />}
             <span className="relative text-sm font-semibold text-ink">{period.label}</span>
-            <span className={`relative text-xs ${active && period.save ? "font-medium text-tone" : "text-ink-3"}`}>{period.save ? `Save ${period.save}%` : "Flexible"}</span>
+            <span className={`relative text-xs ${active && period.save ? "font-medium text-tone" : "text-ink-3"}`}>{period.save ? `Save ${period.save}% on iPad` : "Flexible"}</span>
           </button>
         );
       })}
@@ -137,15 +137,21 @@ function PlanCard({ id, name, description, price, unit, included, features, acce
   );
 }
 
+const MAC_PASS: Record<PeriodId, string> = {
+  monthly: "29,000 VND for one month",
+  quarterly: "79,000 VND for three months",
+  yearly: "249,000 VND for one year",
+};
+
 function ProCard({ period }: { period: PeriodId }) {
   const selected = PERIODS.find((item) => item.id === period)!;
   return (
     <PlanCard
       id="pro"
       name={`Pro ${selected.label}`}
-      description="More space for your notebooks, plus the tools for deeper work."
+      description={`On Mac, pay ${MAC_PASS[period]} with VietQR. No automatic renewal.`}
       price={selected.price}
-      unit={`per ${selected.duration}`}
+      unit={`per ${selected.duration} on iPad (US)`}
       included="Everything in Free, plus:"
       features={PRO_FEATURES}
       accent
@@ -238,11 +244,11 @@ function Competitors() {
 const PRICING_FAQ: FaqItem[] = [
   {
     q: "How does billing work?",
-    a: "Your subscription renews automatically at the selected interval. To avoid the next charge, turn off auto-renew at least 24 hours before the current period ends.",
+    a: "On Mac, scan the VietQR code in Lilypad to pay for one month, three months or a year. There’s no automatic renewal. On iPad, Apple handles subscriptions and shows your local price before you confirm.",
   },
   {
     q: "How do I cancel Pro?",
-    a: "To cancel, open Settings, tap your name, then Subscriptions and Lilypad Pro. Turn off auto-renew at least 24 hours before the current period ends.",
+    a: "A Mac pass ends automatically. For an iPad subscription, open Settings on your iPad, tap your name, then Subscriptions and Lilypad Pro. Turn off auto-renew at least 24 hours before the current period ends.",
   },
   {
     q: "What happens to my notebooks if Pro ends?",
