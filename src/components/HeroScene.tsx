@@ -1,19 +1,14 @@
-import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import type { MotionValue } from "motion/react";
-import { Suspense, useEffect, useMemo, useRef, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import * as THREE from "three";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { asset } from "../content/site";
-import { fitScreenshot } from "./ipadTexture";
 
 type SceneProps = {
-  file: string;
   /** 0 while the hero is in view, 1 once it has scrolled away. */
   progress: MotionValue<number>;
   animate: boolean;
   active: boolean;
-  onReady: () => void;
 };
 
 const damp = THREE.MathUtils.damp;
@@ -35,39 +30,12 @@ function Environment() {
   return null;
 }
 
-function Tablet({ file, onReady }: { file: string; onReady: () => void }) {
-  const gltf = useLoader(GLTFLoader, asset("models/ipad-pro.glb"));
-  const raw = useLoader(THREE.TextureLoader, asset(`screenshots/${file}`));
-
-  const { model, texture } = useMemo(() => {
-    const root = gltf.scene.clone(true);
-    const screen = root.getObjectByName("Display");
-    if (!(screen instanceof THREE.Mesh)) throw new Error("The tablet model has no Display mesh");
-    screen.geometry.computeBoundingBox();
-    const box = screen.geometry.boundingBox!;
-    const fitted = fitScreenshot(raw, (box.max.x - box.min.x) / (box.max.y - box.min.y));
-    fitted.flipY = false; // glTF UV origin.
-    fitted.colorSpace = THREE.SRGBColorSpace;
-    fitted.anisotropy = 8;
-    fitted.needsUpdate = true;
-    screen.material = new THREE.MeshBasicMaterial({ map: fitted, toneMapped: false });
-    return { model: root, texture: fitted };
-  }, [gltf, raw]);
-
-  useEffect(() => {
-    onReady();
-    return () => texture.dispose();
-  }, [texture, onReady]);
-
-  return <primitive object={model} />;
-}
-
 type SolidKind = "box" | "cylinder" | "cone" | "octahedron";
 const SOLIDS: { kind: SolidKind; position: [number, number, number]; color: string; scale: number; speed: number; phase: number }[] = [
-  { kind: "box", position: [-1.42, 0.92, 0.7], color: "#3b78e5", scale: 0.36, speed: 0.55, phase: 0 },
-  { kind: "cylinder", position: [1.45, 0.98, 0.45], color: "#f4f7fc", scale: 0.34, speed: 0.45, phase: 1.7 },
-  { kind: "cone", position: [1.38, -0.9, 0.9], color: "#7aa6f0", scale: 0.36, speed: 0.6, phase: 3.1 },
-  { kind: "octahedron", position: [-1.36, -0.88, 1.0], color: "#d9e5f8", scale: 0.34, speed: 0.5, phase: 4.4 },
+  { kind: "box", position: [-2.5, 0.92, 0.7], color: "#3b78e5", scale: 0.36, speed: 0.55, phase: 0 },
+  { kind: "cylinder", position: [2.56, 0.98, 0.45], color: "#f4f7fc", scale: 0.34, speed: 0.45, phase: 1.7 },
+  { kind: "cone", position: [2.45, -0.9, 0.9], color: "#7aa6f0", scale: 0.36, speed: 0.6, phase: 3.1 },
+  { kind: "octahedron", position: [-2.43, -0.88, 1.0], color: "#d9e5f8", scale: 0.34, speed: 0.5, phase: 4.4 },
 ];
 
 function Solid({ kind, position, color, scale, speed, phase, animate }: (typeof SOLIDS)[number] & { animate: boolean }) {
@@ -91,28 +59,6 @@ function Solid({ kind, position, color, scale, speed, phase, animate }: (typeof 
   );
 }
 
-function GroundShadow() {
-  const texture = useMemo(() => {
-    const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = 256;
-    const ctx = canvas.getContext("2d")!;
-    const gradient = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
-    gradient.addColorStop(0, "rgba(28, 52, 104, 0.42)");
-    gradient.addColorStop(1, "rgba(28, 52, 104, 0)");
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, 256, 256);
-    return new THREE.CanvasTexture(canvas);
-  }, []);
-  useEffect(() => () => texture.dispose(), [texture]);
-  return (
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.32, 0]} scale={[4.4, 1.5, 1]}>
-      <planeGeometry />
-      <meshBasicMaterial map={texture} transparent depthWrite={false} />
-    </mesh>
-  );
-}
-
-/** Pointer parallax and scroll turn; the solids move more than the tablet for depth. */
 function Rig({ progress, animate, children, depth = 1 }: { progress: MotionValue<number>; animate: boolean; children: ReactNode; depth?: number }) {
   const group = useRef<THREE.Group>(null);
   useFrame((state, delta) => {
@@ -129,7 +75,7 @@ function Rig({ progress, animate, children, depth = 1 }: { progress: MotionValue
   return <group ref={group}>{children}</group>;
 }
 
-export default function HeroScene({ file, progress, animate, active, onReady }: SceneProps) {
+export default function HeroScene({ progress, animate, active }: SceneProps) {
   return (
     <Canvas
       camera={{ position: [0, 0, 6.4], fov: 31 }}
@@ -141,15 +87,9 @@ export default function HeroScene({ file, progress, animate, active, onReady }: 
       <Environment />
       <hemisphereLight args={["#ffffff", "#b6c3d6", 1.05]} />
       <directionalLight position={[-3, 4, 5]} intensity={2.1} />
-      <Suspense fallback={null}>
-        <Rig progress={progress} animate={animate}>
-          <Tablet file={file} onReady={onReady} />
-        </Rig>
-        <Rig progress={progress} animate={animate} depth={1.8}>
-          {SOLIDS.map((solid) => <Solid key={solid.kind} {...solid} animate={animate} />)}
-        </Rig>
-        <GroundShadow />
-      </Suspense>
+      <Rig progress={progress} animate={animate} depth={1.8}>
+        {SOLIDS.map((solid) => <Solid key={solid.kind} {...solid} animate={animate} />)}
+      </Rig>
     </Canvas>
   );
 }

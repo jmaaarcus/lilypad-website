@@ -1,32 +1,32 @@
-/**
- * The three owner-provided iPad screenshots used by the homepage.
- * The homepage hero uses the same Split View shot as its feature story.
- */
-export interface Shot { file?: string; label: string; size: string; alt: string; ratio: string }
+export interface Shot {
+  file: string;
+  width: number;
+  height: number;
+  alt: string;
+}
 
-const SCREEN_RATIO = "2048 / 1423";
-const SCREEN_SIZE = "2048 × 1423";
+const windowSize = { width: 2360, height: 1560 };
 
 export const SHOTS = {
+  hero: {
+    ...windowSize,
+    file: "mac-notebook.webp",
+    alt: "Handwritten notes on travelling waves with a labelled diagram and an audio recording in Lilypad for Mac",
+  },
   pdf: {
-    file: "pdf-reader.webp",
-    label: "PDF reader with chapter outline and search",
-    size: SCREEN_SIZE,
-    ratio: SCREEN_RATIO,
-    alt: "Lilypad PDF reader showing a mathematics book page and chapter outline",
+    width: 2360,
+    height: 1330,
+    file: "mac-pdf-reader.webp",
+    alt: "A physics PDF about light passing through a prism, with the chapter outline open on the left",
   },
   split: {
-    file: "split-view.webp",
-    label: "Textbook PDF and handwritten notes in Split View",
-    size: SCREEN_SIZE,
-    ratio: SCREEN_RATIO,
-    alt: "Lilypad Split View with a textbook PDF on the left and handwritten notes on the right",
+    ...windowSize,
+    file: "mac-split-view.webp",
+    alt: "A lesson on water waves beside a handwritten calculation of wave speed in Split View",
   },
   stem: {
-    file: "geometry-tools.webp",
-    label: "3D geometry shapes and a graph on one page",
-    size: SCREEN_SIZE,
-    ratio: SCREEN_RATIO,
-    alt: "Lilypad showing 3D geometry solids, shape tools and a graphing canvas",
+    ...windowSize,
+    file: "mac-geometry.webp",
+    alt: "Lilypad’s shape editor showing the intersection of a plane and a pyramid in 3D",
   },
 } satisfies Record<string, Shot>;

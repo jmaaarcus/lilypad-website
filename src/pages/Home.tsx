@@ -1,6 +1,6 @@
 import { BookOpenText, Cloud, Columns, Cube, EyeSlash, GithubLogo, ShieldCheck } from "@phosphor-icons/react";
 import { motion, useInView, useReducedMotion, useScroll, useTransform } from "motion/react";
-import { Component, Suspense, lazy, useCallback, useRef, useState, type ReactNode } from "react";
+import { Component, Suspense, lazy, useRef, useState, type ReactNode } from "react";
 import { AppStoreButton } from "../components/AppStoreButton";
 import { Device } from "../components/Device";
 import { PricingFaqSection, PricingSection } from "../components/PricingSection";
@@ -25,7 +25,7 @@ export function Home() {
   );
 }
 
-/* Hero: left-aligned message, the 3D iPad on a stage, then the plain facts. */
+/* Hero: left-aligned message, the native Mac window, then the plain facts. */
 
 function canUseWebGL() {
   if (typeof window === "undefined" || !window.matchMedia("(min-width: 768px)").matches) return false;
@@ -62,8 +62,7 @@ function Hero() {
   const inView = useInView(ref, { margin: "120px" });
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const [webgl, setWebgl] = useState(canUseWebGL);
-  const [ready, setReady] = useState(false);
-  const onReady = useCallback(() => setReady(true), []);
+  const tilt = useTransform(scrollYProgress, [0, 0.7], [reduce ? 0 : 9, 0]);
 
   const item = {
     hidden: { opacity: 0, y: reduce ? 0 : 18 },
@@ -94,25 +93,19 @@ function Hero() {
           </motion.div>
         </div>
 
-        <motion.div variants={item} className="stage mt-12 aspect-[4/3] md:mt-16 md:aspect-[2.1/1]">
-          <motion.div
-            className="absolute inset-[8%_6%_10%] flex items-center justify-center [perspective:1800px] md:inset-[9%_22%_13%]"
-            animate={{ opacity: ready ? 0 : 1 }}
-            transition={{ duration: 0.5 }}
-          >
-            <motion.div className="w-full" initial={reduce ? false : { rotateX: 26, y: 40 }} animate={{ rotateX: 12, y: 0 }} transition={{ duration: 1.1, ease: EASE }}>
-              <Device shot={SHOTS.split} priority />
-            </motion.div>
-          </motion.div>
+        <motion.div variants={item} className="stage mt-12 flex aspect-[4/3] items-center justify-center [perspective:1800px] md:mt-16 md:aspect-[2.1/1]">
           {webgl && (
-            <motion.div className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: ready ? 1 : 0 }} transition={{ duration: 0.8 }}>
+            <div className="absolute inset-0 hidden md:block" aria-hidden="true">
               <SceneBoundary onError={() => setWebgl(false)}>
                 <Suspense fallback={null}>
-                  <HeroScene file={SHOTS.split.file} progress={scrollYProgress} animate={!reduce} active={inView} onReady={onReady} />
+                  <HeroScene progress={scrollYProgress} animate={!reduce} active={inView} />
                 </Suspense>
               </SceneBoundary>
-            </motion.div>
+            </div>
           )}
+          <motion.div className="pointer-events-none relative w-[91%] md:w-[60%]" style={{ rotateX: tilt }}>
+            <Device shot={SHOTS.hero} priority />
+          </motion.div>
         </motion.div>
 
         <motion.dl variants={item} className="grid grid-cols-2 border-b border-line md:grid-cols-4">
@@ -196,8 +189,8 @@ function Showcase({ id, tone, icon, eyebrow, title, lead, shot, tiles, edge, fli
 
   return (
     <Section id={id} tone={tone} icon={icon} eyebrow={eyebrow} title={title} lead={lead} edge={edge}>
-      <div ref={stage} className="stage mt-10 px-[6%] pt-[6%] [perspective:1800px] md:mt-12 md:px-[12%] md:pt-[5%]">
-        <motion.div style={{ rotateX, rotateY, scale }} className="origin-bottom translate-y-[4%]">
+      <div ref={stage} className="stage mt-10 p-[5%] [perspective:1800px] md:mt-12 md:px-[8%]">
+        <motion.div style={{ rotateX, rotateY, scale }} className="origin-bottom">
           <Device shot={shot} />
         </motion.div>
       </div>
