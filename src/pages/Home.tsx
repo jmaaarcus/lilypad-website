@@ -7,6 +7,7 @@ import { PricingFaqSection, PricingSection } from "../components/PricingSection"
 import { Reveal } from "../components/Reveal";
 import { Section } from "../components/Section";
 import { SHOTS, type Shot } from "../content/screenshots";
+import { MAC_DOWNLOAD_URL } from "../content/site";
 
 const HeroScene = lazy(() => import("../components/HeroScene"));
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -77,12 +78,14 @@ function Hero() {
           <motion.h1 id="home-title" variants={item} className="display title-page max-w-[11ch]">
             Think beyond <span className="bg-[linear-gradient(100deg,#2b67d6,#8b5cf6)] bg-clip-text text-transparent">the page.</span>
           </motion.h1>
-          <motion.div variants={item} className="lg:max-w-[26rem] lg:pb-3">
-            <p className="lede">Read, write, sketch and record in one connected workspace on your iPad.</p>
+          <motion.div variants={item} className="lg:max-w-[29rem] lg:pb-3">
+            <p className="lede">Read PDFs, sketch ideas and take notes on iPad or Mac, even offline.</p>
             <div className="mt-6 flex flex-wrap gap-3">
               <AppStoreButton />
+              <a href={MAC_DOWNLOAD_URL} className="btn btn-primary h-12 px-5 text-sm">Download for Mac</a>
               <a href="#pricing" className="btn btn-ghost h-12 px-5 text-sm">See Pricing</a>
             </div>
+            <p className="mt-3 text-xs text-ink-2">Mac download · Apple silicon · macOS 15 or later · Automatic updates</p>
           </motion.div>
         </div>
 

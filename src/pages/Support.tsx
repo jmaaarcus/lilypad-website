@@ -7,7 +7,11 @@ import { CONTACT_EMAIL } from "../content/site";
 const SUPPORT_FAQ: FaqItem[] = [
   {
     q: "Where are my notebooks saved?",
-    a: "Your notebooks are saved on your iPad. When iCloud is enabled, they sync through iCloud. I can't see what's inside them.",
+    a: "Lilypad saves edits on your device and syncs them through your private iCloud database when you reconnect. Use the same Lilypad and iCloud accounts on each device. iPad version 1.0 (build 7) uses an earlier sync format and cannot sync directly with this Mac release.",
+  },
+  {
+    q: "How do I install and update Lilypad on Mac?",
+    a: "On an Apple silicon Mac running macOS 15 or later, download Lilypad, open the ZIP file and move Lilypad to Applications. Launch it from there. Lilypad checks for updates automatically. You can also choose Lilypad → Check for Updates… from the menu bar.",
   },
   {
     q: "Can I move a notebook to another Apple ID?",
