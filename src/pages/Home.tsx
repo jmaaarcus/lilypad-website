@@ -1,14 +1,12 @@
-import { BookOpenText, Cloud, Columns, Cube, EyeSlash, GithubLogo, ShieldCheck } from "@phosphor-icons/react";
+import { BookOpenText, Cloud, Columns, Cube, DownloadSimple, EyeSlash, ShieldCheck, Tag } from "@phosphor-icons/react";
 import { motion, useInView, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { Component, Suspense, lazy, useRef, useState, type ReactNode } from "react";
-import { AppStoreButton } from "../components/AppStoreButton";
 import { Device } from "../components/Device";
 import { PricingFaqSection, PricingSection } from "../components/PricingSection";
 import { Reveal } from "../components/Reveal";
 import { Section } from "../components/Section";
 import { SHOTS, type Shot } from "../content/screenshots";
-import { YEARLY_PRICE } from "../content/pricing";
-import { MAC_DOWNLOAD_URL, MAC_RELEASES_URL } from "../content/site";
+import { MAC_DOWNLOAD_URL } from "../content/site";
 
 const HeroScene = lazy(() => import("../components/HeroScene"));
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -51,9 +49,9 @@ class SceneBoundary extends Component<{ children: ReactNode; onError: () => void
 
 const FACTS = [
   { value: "Free", label: "3 notebooks and 1 whiteboard" },
-  { value: YEARLY_PRICE, label: "per year on iPad (US reference)" },
-  { value: "iPadOS 18", label: "or later" },
-  { value: "0", label: "ads or trackers" },
+  { value: "Pro", label: "Unlimited notebooks and pages" },
+  { value: "Mac", label: "Apple silicon, macOS 15 or later" },
+  { value: "iPad", label: "In development" },
 ];
 
 function Hero() {
@@ -74,22 +72,22 @@ function Hero() {
       <div aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 h-[720px] bg-[radial-gradient(60%_60%_at_15%_0%,rgb(59_120_229/0.16),transparent),radial-gradient(50%_50%_at_90%_10%,rgb(139_92_246/0.12),transparent)]" />
 
       <motion.div className="page pt-16 md:pt-24" initial="hidden" animate="show" variants={{ show: { transition: { staggerChildren: 0.09 } } }}>
-        <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
+        <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-center">
           <motion.h1 id="home-title" variants={item} className="display title-page max-w-[11ch]">
-            Think beyond <span className="bg-[linear-gradient(100deg,#2b67d6,#8b5cf6)] bg-clip-text text-transparent">the page.</span>
+            Room to <span className="block bg-[linear-gradient(100deg,#2b67d6,#8b5cf6)] bg-clip-text text-transparent">work it out.</span>
           </motion.h1>
-          <motion.div variants={item} className="lg:max-w-[29rem] lg:pb-3">
-            <p className="lede">Read PDFs, sketch ideas and take notes on iPad or Mac, even offline.</p>
-            <div className="mt-6 grid max-w-[29rem] grid-cols-[1.1fr_1fr] gap-3 min-[500px]:grid-cols-[max-content_1fr]">
-              <AppStoreButton className="col-span-2 min-[500px]:col-span-1" />
-              <a href={MAC_DOWNLOAD_URL} className="btn btn-primary h-12 px-1 text-sm">Download for Mac</a>
-              <a href={MAC_RELEASES_URL} className="btn btn-ghost h-12 px-1 text-sm" aria-label="View Mac builds on GitHub">
-                <GithubLogo size={18} weight="fill" aria-hidden="true" />
-                GitHub builds
+          <motion.div variants={item} className="max-w-[30rem]">
+            <p className="lede">A study notebook for Mac. Write beside your textbook, replay a lecture from your notes and explore geometry in 3D.</p>
+            <div className="hero-actions mt-6">
+              <a href={MAC_DOWNLOAD_URL} className="btn btn-primary">
+                <DownloadSimple size={18} weight="bold" aria-hidden="true" />
+                Download for Mac
               </a>
-              <a href="#pricing" className="btn btn-ghost col-span-2 h-12 px-5 text-sm min-[500px]:col-span-1 min-[500px]:col-start-2 min-[500px]:row-start-1">See Pricing</a>
+              <a href="#pricing" className="btn btn-ghost">
+                <Tag size={18} weight="bold" aria-hidden="true" />
+                View pricing
+              </a>
             </div>
-            <p className="mt-3 text-xs text-ink-2">Mac download · Apple silicon · macOS 15 or later · Automatic updates</p>
           </motion.div>
         </div>
 
@@ -108,9 +106,9 @@ function Hero() {
           </motion.div>
         </motion.div>
 
-        <motion.dl variants={item} className="grid grid-cols-2 border-b border-line md:grid-cols-4">
+        <motion.dl variants={item} className="grid grid-cols-2 gap-x-4 border-b border-line py-6 md:grid-cols-4 md:py-8">
           {FACTS.map((fact) => (
-            <div key={fact.value} className="py-7 md:py-9">
+            <div key={fact.value} className="py-2">
               <dt className="text-3xl font-semibold tracking-[-0.04em] md:text-4xl">{fact.value}</dt>
               <dd className="mt-1 text-sm text-ink-2">{fact.label}</dd>
             </div>
@@ -139,42 +137,42 @@ const SHOWCASES: ShowcaseData[] = [
     id: "features",
     tone: "blue",
     icon: BookOpenText,
-    eyebrow: "Read",
-    title: "Stay with the page.",
-    lead: "Find a passage in a PDF or jump to a chapter from the outline.",
+    eyebrow: "PDFs",
+    title: "Write in the margins.",
+    lead: "Need more space? Insert a blank page right after the problem.",
     shot: SHOTS.pdf,
     tiles: [
-      { title: "Automatic outlines", body: "In PDFs with selectable text, Lilypad can build an outline from the table of contents or clear headings." },
-      { title: "Search and jump", body: "Search selectable PDF text and jump to a highlighted match. Handwriting and image-only scans are not searchable." },
-      { title: "Your own outline", body: "Add an outline entry to any page, including handwritten pages you insert between PDF pages." },
+      { title: "Wider margins", body: "Give a dense textbook page a little more room for your own diagrams and calculations." },
+      { title: "Chapter outlines", body: "Jump between chapters using the PDF’s headings. Add your own entries for handwritten solutions." },
+      { title: "Find a passage", body: "Search selectable PDF text and step through the highlighted matches, one at a time." },
     ],
   },
   {
     id: "split-audio",
     tone: "violet",
     icon: Columns,
-    eyebrow: "Write",
-    title: "Two notebooks side by side.",
-    lead: "Keep your sources open and your recordings close to your notes.",
+    eyebrow: "Split View and audio",
+    title: "Keep the question in view.",
+    lead: "Read on one side and work out the answer on the other.",
     shot: SHOTS.split,
     tiles: [
-      { title: "Split View", body: "Open two notebooks at once, like a textbook next to your own notes." },
-      { title: "Room to work", body: "Move the divider to give whichever notebook you need more space." },
-      { title: "Linked recordings", body: "Record while you write. Your recordings stay linked to the notes on the page." },
+      { title: "Two notebooks", body: "Keep a worked example open beside a fresh page while you try the next problem." },
+      { title: "Adjustable split", body: "Drag the divider to make room for a long proof or take a closer look at a diagram." },
+      { title: "Linked audio", body: "Record a lecture as you write. Later, select a line of handwriting to hear what was said at that moment." },
     ],
   },
   {
     id: "stem-tools",
     tone: "green",
     icon: Cube,
-    eyebrow: "Shape",
-    title: "Give complex ideas a shape.",
-    lead: "Build a figure, rotate it and keep it beside your written solution.",
+    eyebrow: "3D geometry",
+    title: "Slice a pyramid.",
+    lead: "What shape do you get? Rotate the model to see the cross section.",
     shot: SHOTS.stem,
     tiles: [
-      { title: "Intersections", body: "Mark where lines and planes meet in three dimensions." },
-      { title: "Geometry", body: "Draw a geometry problem with tools made for clean, exact shapes." },
-      { title: "3D shapes", body: "Add cubes, cylinders, cones and other solids, then turn them to see every side." },
+      { title: "Build a solid", body: "Start with a pyramid, prism or cylinder and place points along its edges or rim." },
+      { title: "Find intersections", body: "Define a plane through three points and see where it crosses the edges of your solid." },
+      { title: "Check another angle", body: "Turn the model to see which lines actually meet and which only appear to cross." },
     ],
   },
 ];
@@ -194,7 +192,7 @@ function Showcase({ id, tone, icon, eyebrow, title, lead, shot, tiles, edge, fli
           <Device shot={shot} />
         </motion.div>
       </div>
-      <div className="mt-4 grid gap-4 md:grid-cols-3">
+      <div className="mt-4 grid gap-4 lg:grid-cols-3">
         {tiles.map((tile, index) => (
           <Reveal key={tile.title} delay={index * 0.06} className="tile">
             <h3 className="title-card">{tile.title}</h3>
@@ -209,14 +207,14 @@ function Showcase({ id, tone, icon, eyebrow, title, lead, shot, tiles, edge, fli
 /* Privacy: three facts from the Privacy Policy. */
 
 const PRIVACY = [
-  { icon: Cloud, title: "Your notebooks stay yours.", body: "Your notes stay on your device and sync through your private iCloud database on compatible versions. Our billing service never receives them." },
-  { icon: ShieldCheck, title: "Search runs on your device.", body: "PDF search, outline generation and PDF processing happen on your device." },
-  { icon: EyeSlash, title: "No ads or ad tracking.", body: "We use account and payment information to run Lilypad. We never sell it or use it for advertising." },
+  { icon: Cloud, title: "Private iCloud sync", body: "Compatible versions of Lilypad sync notebooks through your private iCloud account." },
+  { icon: ShieldCheck, title: "On-device search", body: "Your iPad or Mac searches PDF text and builds outlines without uploading the document for processing." },
+  { icon: EyeSlash, title: "No ad tracking", body: "We never sell your account or payment information or use it to target ads." },
 ];
 
 function Privacy() {
   return (
-    <Section id="privacy" tone="teal" icon={ShieldCheck} eyebrow="Privacy" title="Private by design." lead="What you write is yours, and Lilypad is built so it stays that way.">
+    <Section id="privacy" tone="teal" icon={ShieldCheck} eyebrow="Privacy" title="Your notes stay private." lead="Lilypad keeps your notebooks separate from your billing details.">
       <ul className="mt-10 grid gap-4 md:mt-12 md:grid-cols-3">
         {PRIVACY.map(({ icon: Icon, title, body }, index) => (
           <li key={title}>

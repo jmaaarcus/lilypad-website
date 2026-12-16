@@ -19,21 +19,24 @@ export const PERIODS = plans.map(plan => {
 
 export const YEARLY_PRICE = PERIODS.find(plan => plan.id === "yearly")!.price;
 
+// Reserved for the future in-app release.
+const showAICredits = false;
+
 export const FREE_FEATURES = [
   "3 notebooks and 1 whiteboard",
   "Edit the first 20 pages of each notebook",
   "All writing tools and 2D shapes",
-  "PDF import and annotation",
-  "Search and automatic outlines for PDFs with selectable text",
-  "Presentation mode",
-  "Export",
+  "PDF markup, text search and outlines",
+  "Presentation mode and full PDF export",
 ];
 
 export const PRO_FEATURES = [
-  "Unlimited notebooks, whiteboards and editable pages",
-  "Split View: two notebooks side by side",
-  "Audio recording linked to handwriting",
+  "Unlimited notebooks and whiteboards",
+  "Edit every page in every notebook",
+  "Two notebooks side by side in Split View",
+  "Lecture audio linked to your handwriting",
   "Interactive geometry and 3D shapes",
+  ...(showAICredits ? ["300 AI credits each month"] : []),
 ];
 
 type Cell = boolean | string;
@@ -60,6 +63,7 @@ export const FREE_VS_PRO: CompareGroup[] = [
       { label: "Split View (two notebooks side by side)", free: false, pro: true },
       { label: "Audio recording linked to handwriting", free: false, pro: true },
       { label: "Interactive geometry and 3D shapes", free: false, pro: true },
+      ...(showAICredits ? [{ label: "AI credits each month", free: false, pro: "300" }] : []),
     ],
   },
 ];

@@ -13,7 +13,7 @@ export function Footer() {
       <div className="page grid gap-10 py-14 md:grid-cols-[1.4fr_repeat(3,1fr)]">
         <div>
           <Logo />
-          <p className="mt-4 max-w-[30ch] text-sm leading-relaxed text-ink-2">A notebook for iPad and Mac. Read, write, sketch and record in one place.</p>
+          <p className="mt-4 max-w-[30ch] text-sm leading-relaxed text-ink-2">A notebook for working through problems on iPad and Mac.</p>
         </div>
         {COLUMNS.map((column) => (
           <nav key={column.title} aria-label={column.title}>
