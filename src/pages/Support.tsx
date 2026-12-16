@@ -11,7 +11,7 @@ const SUPPORT_FAQ: FaqItem[] = [
   },
   {
     q: "How do I install and update Lilypad on Mac?",
-    a: "On an Apple silicon Mac running macOS 15 or later, download Lilypad, open the ZIP file and move Lilypad to Applications. Launch it from there. Lilypad checks for updates automatically. You can also choose Lilypad → Check for Updates… from the menu bar.",
+    a: "On an Apple silicon Mac running macOS 15 or later, open Lilypad.dmg and drag Lilypad onto Applications. Wait for the copy to finish, eject the disk image, then open Lilypad from Applications. Lilypad checks for updates automatically. You can also choose Lilypad → Check for Updates… from the menu bar.",
   },
   {
     q: "Can I move a notebook to another Apple ID?",

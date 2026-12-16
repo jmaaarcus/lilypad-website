@@ -1,5 +1,5 @@
 export const APP_STORE_URL = "#"; // TODO: App Store link once the listing is live.
-export const MAC_DOWNLOAD_URL = "https://github.com/jmaaarcus/lilypad-releases/releases/latest/download/Lilypad.zip";
+export const MAC_DOWNLOAD_URL = "https://github.com/jmaaarcus/lilypad-releases/releases/latest/download/Lilypad.dmg";
 export const TESTFLIGHT_URL = "https://testflight.apple.com/join/HAccFP3v";
 export const CONTACT_EMAIL = "quocvo1707@gmail.com";
 export const CTA_LABEL = "Download on the App Store";
