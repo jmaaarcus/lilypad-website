@@ -6,7 +6,7 @@ export const BASE_PATH = `/${REPO_NAME}/`;
 
 // Client routes. Pricing is a section on the homepage, not a separate route. scripts/postbuild.mjs writes one index.html per route.
 export const ROUTES = [
-  { path: "/", title: "Lilypad | Study Notes, PDFs and 3D Geometry for iPad and Mac" },
+  { path: "/", title: "Lilypad for Mac | Handwritten notes, PDF markup and 3D geometry" },
   { path: "/support", title: "Support | Lilypad" },
   { path: "/privacy", title: "Privacy Policy | Lilypad" },
   { path: "/terms", title: "Terms of Service | Lilypad" },

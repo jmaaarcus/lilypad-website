@@ -6,9 +6,6 @@ import { Faq, type FaqItem } from "./Faq";
 import { Reveal } from "./Reveal";
 import { Section } from "./Section";
 import {
-  COMPETITORS,
-  COMPETITOR_NOTE,
-  COMPETITOR_ROWS,
   FREE_FEATURES,
   FREE_VS_PRO,
   PERIODS,
@@ -23,36 +20,34 @@ export function PricingSection() {
   const featureCount = Math.max(FREE_FEATURES.length, PRO_FEATURES.length);
 
   return (
-    <Section id="pricing" tone="orange" icon={Tag} eyebrow="Pricing" title="Start with three free notebooks." lead="Go Pro for unlimited pages, Split View, audio and 3D geometry.">
+    <Section id="pricing" tone="orange" icon={Tag} eyebrow="Pricing" title="Start with three free notebooks." lead="Use Free for as long as you like. Choose a Pro pass for one month, three months or a year.">
         <div className="mt-10 flex md:mt-12">
           <BillingToggle value={period} onChange={setPeriod} />
         </div>
 
         <Reveal className="mt-4">
           <div className="plan-grid" style={{ "--features": featureCount } as CSSProperties}>
-            <PlanCard id="free" name="Free" ipad="$0" mac="0 VND" features={FREE_FEATURES} />
-            <PlanCard id="pro" name="Pro" ipad={selected.price} mac={selected.macPrice}
+            <PlanCard id="free" name="Free" mac="0 VND" features={FREE_FEATURES} />
+            <PlanCard id="pro" name="Pro" mac={selected.macPrice}
                       duration={selected.duration} features={PRO_FEATURES} />
           </div>
         </Reveal>
 
         <div className="mt-5 space-y-2 text-sm leading-relaxed text-ink-2">
-          <p>One Pro purchase covers compatible devices signed in to the same Lilypad account.</p>
-          <p>iPad subscriptions renew automatically. Prices and savings use US App Store rates, with savings measured against monthly payments. The App Store shows your local price.</p>
-          <p>On Mac, pay once with VietQR. Your pass ends after the period you choose.{" "}
+          <p>Pay once with VietQR on Mac. Your pass ends after the period you choose. There’s no automatic renewal.</p>
+          <p>Savings compare Mac passes with the same number of one-month passes.{" "}
             <Link to="/terms#3-free-plan-lilypad-pro-and-billing" className="text-accent underline underline-offset-4">Billing and refunds</Link>
           </p>
         </div>
 
         <FreeVsPro />
-        <Competitors />
     </Section>
   );
 }
 
 export function PricingFaqSection() {
   return (
-    <Section id="good-to-know" tone="indigo" icon={Question} eyebrow="Questions" title="Before you choose." lead="How Pro works across devices and what happens if you cancel." edge="end">
+    <Section id="good-to-know" tone="indigo" icon={Question} eyebrow="Questions" title="Before you choose." lead="What a Pro pass covers and what happens when it ends." edge="end">
       <div className="mt-10 md:mt-12"><Faq items={PRICING_FAQ} /></div>
     </Section>
   );
@@ -72,7 +67,7 @@ function BillingToggle({ value, onChange }: { value: PeriodId; onChange: (period
   };
 
   return (
-    <div role="radiogroup" aria-label="Billing period" onKeyDown={onKey} className="grid w-full max-w-md grid-cols-3 rounded-[10px] border border-line bg-surface-2 p-1">
+    <div role="radiogroup" aria-label="Mac pass length" onKeyDown={onKey} className="grid w-full max-w-md grid-cols-3 rounded-[10px] border border-line bg-surface-2 p-1">
       {PERIODS.map((period, itemIndex) => {
         const active = period.id === value;
         return (
@@ -88,7 +83,7 @@ function BillingToggle({ value, onChange }: { value: PeriodId; onChange: (period
           >
             {active && <motion.span layoutId="billing-pill" className="absolute inset-0 rounded-[8px] border border-line bg-surface shadow-soft" transition={{ type: "spring", stiffness: 380, damping: 32 }} />}
             <span className="relative text-xs font-semibold text-ink sm:text-sm">{period.label}</span>
-            <span className={`relative text-xs ${active && period.save ? "font-medium text-tone" : "text-ink-3"}`}>{period.save ? <>Save {period.save}%<span className="sr-only"> on iPad</span></> : "1 month"}</span>
+            <span className={`relative text-xs ${active && period.save ? "font-medium text-tone" : "text-ink-3"}`}>{period.save ? <>Save {period.save}%<span className="sr-only"> on Mac</span></> : "1 month"}</span>
           </button>
         );
       })}
@@ -96,11 +91,11 @@ function BillingToggle({ value, onChange }: { value: PeriodId; onChange: (period
   );
 }
 
-function PlanCard({ id, name, ipad, mac, duration, features }: {
-  id: "free" | "pro"; name: string; ipad: string; mac: string; duration?: string; features: readonly string[];
+function PlanCard({ id, name, mac, duration, features }: {
+  id: "free" | "pro"; name: string; mac: string; duration?: string; features: readonly string[];
 }) {
   const reduce = useReducedMotion();
-  const prices = [["iPad (US)", ipad], ["Mac", mac]] as const;
+  const prices = [["Mac", mac]] as const;
 
   return (
     <article
@@ -186,74 +181,40 @@ function FreeVsPro() {
   );
 }
 
-function Competitors() {
-  return (
-    <Reveal className="mt-12">
-      <h3 id="competitors-title" className="title-card">How Lilypad compares on iPad</h3>
-      <TableShell label="Competitor comparison table, scrolls horizontally" hint="Swipe sideways to compare the columns.">
-        <table className="w-full min-w-[760px] border-collapse text-left text-sm">
-          <caption className="sr-only">Lilypad Pro compared with Goodnotes Essential, Notability Plus and CollaNote Premium</caption>
-          <thead>
-            <tr>
-              <th scope="col" className="sticky left-0 z-[1] w-[22%] bg-surface-2 px-5 py-3"><span className="sr-only">Feature</span></th>
-              {COMPETITORS.map((competitor, index) => (
-                <th key={competitor} scope="col" className={`whitespace-nowrap px-4 py-3 font-semibold ${index === 0 ? "text-tone" : "text-ink"}`}>{competitor}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {COMPETITOR_ROWS.map((row) => (
-              <tr key={row.label} className="border-t border-line/70">
-                <th scope="row" className="sticky left-0 z-[1] bg-surface px-5 py-2.5 font-medium text-ink">{row.label}</th>
-                {row.values.map((value, index) => {
-                  const best = row.best?.includes(index) ?? false;
-                  return (
-                    <td key={index} className={`px-4 py-2.5 ${best ? "bg-[color-mix(in_srgb,var(--tone)_9%,white)] font-medium text-ink" : "text-ink-2"}`}>
-                      {value === true ? <Mark value label="Yes" /> : value === false || value === "-" ? <span className="text-ink-3" aria-label="Not available">-</span> : value}
-                      {best && <span className="sr-only">Clear advantage</span>}
-                    </td>
-                  );
-                })}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </TableShell>
-      <p className="mt-3 max-w-[70ch] text-sm text-ink-3">{COMPETITOR_NOTE}</p>
-    </Reveal>
-  );
-}
-
 const PRICING_FAQ: FaqItem[] = [
   {
-    q: "Do I need to buy Pro again on Mac?",
-    a: "No. Sign in with the Lilypad account you used to buy Pro. If your active plan is missing, try Restore Purchases on iPad or contact support before paying again. Test purchases do not unlock the public Mac app.",
+    q: "How do I buy Pro on Mac?",
+    a: "Open Settings, choose Plan, then pick a pass. Click Pay with VietQR and scan the code in your banking app. Check the amount and transfer details before you confirm. Once the transfer is verified, Pro appears in your account.",
   },
   {
-    q: "How does billing work?",
-    a: "On Mac, scan the VietQR code in Lilypad to pay for one month, three months or a year. There’s no automatic renewal. On iPad, the App Store shows your local price before you confirm. Your subscription renews automatically until you cancel.",
+    q: "Do I need to buy Pro twice?",
+    a: "One active plan covers compatible devices signed in to the same Lilypad account. If Pro is missing, choose Restore Purchases under Settings → Plan. If you’ve already paid, contact support before making another payment.",
   },
   {
-    q: "How do I cancel Pro?",
-    a: "A Mac pass ends automatically. For an iPad subscription, open Settings on your iPad, tap your name, then Subscriptions and Lilypad Pro. Turn off auto-renew at least 24 hours before the current period ends.",
+    q: "Will I be charged again?",
+    a: "A VietQR pass ends on the date shown in Settings. Buy another only when you want to. An App Store subscription purchased on iPad renews through Apple unless you cancel it in Apple’s subscription settings. Opening Lilypad on another device doesn’t change your billing.",
   },
   {
-    q: "What happens to my notebooks if Pro ends?",
-    a: "You keep your notebooks and can still read and export every page. Free plan editing limits return and Pro tools become unavailable.",
+    q: "What happens to my work when Pro ends?",
+    a: "You can still read and export your notebooks. The Free limits apply again, so you can edit the first 20 pages of each notebook. Your other pages stay in place.",
   },
   {
-    q: "Can I try Pro before subscribing?",
-    a: "Pro doesn't have a free trial. The free plan has no time limit, so you can keep using 3 notebooks and 1 whiteboard for as long as you like.",
+    q: "Which Macs can run Lilypad?",
+    a: "You’ll need an Apple silicon Mac with macOS 15 or later. Sign in with Apple to open your library.",
   },
   {
-    q: "Which devices can run Lilypad?",
-    a: "Lilypad runs on iPad with iPadOS 18 or later and on Apple silicon Macs with macOS 15 or later. You can download the Mac app from the top of this page. There’s no iPhone version.",
+    q: "Is Lilypad available on iPad?",
+    a: (
+      <>
+        The iPad app is awaiting App Store release. Planned US subscription prices are {PERIODS[0].price} per month, {PERIODS[1].price} per quarter and {PERIODS[2].price} per year. Apple will show your local price before purchase. Test purchases don’t carry over to the public Mac app.
+      </>
+    ),
   },
   {
     q: "Where are my notebooks stored?",
     a: (
       <>
-        Your notebooks are stored on your device. Compatible versions sync through your private iCloud database. The iPad 1.0 release (build 7) uses an older format and can’t sync directly with this Mac release. You can read more in the{" "}
+        Lilypad saves your work on your device. Compatible versions can sync through your private iCloud database. See the{" "}
         <Link to="/privacy" className="text-accent underline underline-offset-4">Privacy Policy</Link>.
       </>
     ),

@@ -10,23 +10,33 @@ const windowSize = { width: 2360, height: 1560 };
 export const SHOTS = {
   hero: {
     ...windowSize,
-    file: "mac-notebook.webp",
-    alt: "Handwritten notes on travelling waves with a labelled diagram and an audio recording in Lilypad for Mac",
+    file: "mac-leaf-venation.webp",
+    alt: "Leaf venation in Lilypad for Mac, with a magnified vein network and handwritten notes on xylem and phloem",
   },
-  pdf: {
-    width: 2360,
-    height: 1330,
-    file: "mac-pdf-reader.webp",
-    alt: "A physics PDF about light passing through a prism, with the chapter outline open on the left",
+  outline: {
+    ...windowSize,
+    height: 1452,
+    file: "mac-leaf-anatomy.webp",
+    alt: "A labeled leaf cross section and a magnified stoma beside the seven-page photosynthesis outline",
   },
   split: {
     ...windowSize,
-    file: "mac-split-view.webp",
-    alt: "A lesson on water waves beside a handwritten calculation of wave speed in Split View",
+    file: "mac-guard-cells.webp",
+    alt: "Two Lilypad notebooks comparing the guard cells of an open and a closed stoma in Split View",
   },
-  stem: {
+  chloroplast: {
     ...windowSize,
-    file: "mac-geometry.webp",
-    alt: "Lilypad’s shape editor showing the intersection of a plane and a pyramid in 3D",
+    file: "mac-chloroplast.webp",
+    alt: "Cutaway drawing of a chloroplast showing the envelope, stacks of thylakoids, lamellae and stroma",
+  },
+  transport: {
+    ...windowSize,
+    file: "mac-electron-transport.webp",
+    alt: "Color-coded electron and proton transport across a thylakoid membrane during the light reactions",
+  },
+  calvin: {
+    ...windowSize,
+    file: "mac-calvin-cycle.webp",
+    alt: "Handwritten Calvin cycle with carbon counts and the ATP and NADPH used to produce one net G3P",
   },
 } satisfies Record<string, Shot>;

@@ -1,4 +1,4 @@
-import { BookOpenText, Cloud, Columns, Cube, DownloadSimple, EyeSlash, ShieldCheck, Tag } from "@phosphor-icons/react";
+import { BookOpenText, Cloud, Columns, Leaf, DownloadSimple, EyeSlash, ShieldCheck, Tag } from "@phosphor-icons/react";
 import { motion, useInView, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { Component, Suspense, lazy, useRef, useState, type ReactNode } from "react";
 import { Device } from "../components/Device";
@@ -49,9 +49,9 @@ class SceneBoundary extends Component<{ children: ReactNode; onError: () => void
 
 const FACTS = [
   { value: "Free", label: "3 notebooks and 1 whiteboard" },
-  { value: "Pro", label: "Unlimited notebooks and pages" },
+  { value: "Pro", label: "Unlimited editable pages" },
   { value: "Mac", label: "Apple silicon, macOS 15 or later" },
-  { value: "iPad", label: "In development" },
+  { value: "iPad", label: "Coming to the App Store" },
 ];
 
 function Hero() {
@@ -74,10 +74,10 @@ function Hero() {
       <motion.div className="page pt-16 md:pt-24" initial="hidden" animate="show" variants={{ show: { transition: { staggerChildren: 0.09 } } }}>
         <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-center">
           <motion.h1 id="home-title" variants={item} className="display title-page max-w-[11ch]">
-            Room to <span className="block bg-[linear-gradient(100deg,#2b67d6,#8b5cf6)] bg-clip-text text-transparent">work it out.</span>
+            Draw what <span className="block bg-[linear-gradient(100deg,#2b67d6,#8b5cf6)] bg-clip-text text-transparent">you learn.</span>
           </motion.h1>
           <motion.div variants={item} className="max-w-[30rem]">
-            <p className="lede">A study notebook for Mac. Write beside your textbook, replay a lecture from your notes and explore geometry in 3D.</p>
+            <p className="lede">Draw the whole leaf. Label a single cell. Work through the chemistry inside it, all in one notebook for Mac.</p>
             <div className="hero-actions mt-6">
               <a href={MAC_DOWNLOAD_URL} className="btn btn-primary">
                 <DownloadSimple size={18} weight="bold" aria-hidden="true" />
@@ -101,7 +101,7 @@ function Hero() {
               </SceneBoundary>
             </div>
           )}
-          <motion.div className="pointer-events-none relative w-[91%] md:w-[60%]" style={{ rotateX: tilt }}>
+          <motion.div className="relative w-[91%] md:w-[60%]" style={{ rotateX: tilt }}>
             <Device shot={SHOTS.hero} priority />
           </motion.div>
         </motion.div>
@@ -128,23 +128,25 @@ type ShowcaseData = {
   eyebrow: string;
   title: string;
   lead: string;
-  shot: Shot;
   tiles: { title: string; body: string }[];
-};
+} & (
+  | { shot: Shot; studies?: never }
+  | { shot?: never; studies: { title: string; image: Shot }[] }
+);
 
 const SHOWCASES: ShowcaseData[] = [
   {
     id: "features",
     tone: "blue",
     icon: BookOpenText,
-    eyebrow: "PDFs",
-    title: "Write in the margins.",
-    lead: "Need more space? Insert a blank page right after the problem.",
-    shot: SHOTS.pdf,
+    eyebrow: "Notebooks and PDFs",
+    title: "From leaf to cell.",
+    lead: "Follow a vein into the leaf, then jump to the cells that capture light. The outline keeps each drawing a click away.",
+    shot: SHOTS.outline,
     tiles: [
-      { title: "Wider margins", body: "Give a dense textbook page a little more room for your own diagrams and calculations." },
-      { title: "Chapter outlines", body: "Jump between chapters using the PDF’s headings. Add your own entries for handwritten solutions." },
-      { title: "Find a passage", body: "Search selectable PDF text and step through the highlighted matches, one at a time." },
+      { title: "Space in the margins", body: "Widen the margins of a PDF page to fit your notes, or insert a blank page for a full-size drawing." },
+      { title: "Your own outline", body: "Add headings as you go. For structured PDFs, Lilypad can build an outline from the document." },
+      { title: "Find a passage", body: "Find a term in a PDF with selectable text and step through each match." },
     ],
   },
   {
@@ -152,32 +154,37 @@ const SHOWCASES: ShowcaseData[] = [
     tone: "violet",
     icon: Columns,
     eyebrow: "Split View and audio",
-    title: "Keep the question in view.",
-    lead: "Read on one side and work out the answer on the other.",
+    title: "Spot the difference.",
+    lead: "What changes when a pore closes? Put two sketches side by side and follow the movement of water in each.",
     shot: SHOTS.split,
     tiles: [
-      { title: "Two notebooks", body: "Keep a worked example open beside a fresh page while you try the next problem." },
-      { title: "Adjustable split", body: "Drag the divider to make room for a long proof or take a closer look at a diagram." },
-      { title: "Linked audio", body: "Record a lecture as you write. Later, select a line of handwriting to hear what was said at that moment." },
+      { title: "Side by side", body: "Open your field notes next to a reference book and draw what you see." },
+      { title: "Adjustable split", body: "Drag the divider to give a detailed drawing more room." },
+      { title: "Linked audio", body: "Record as you write. Later, click a linked stroke to hear that moment in the lecture." },
     ],
   },
   {
     id: "stem-tools",
     tone: "green",
-    icon: Cube,
-    eyebrow: "3D geometry",
-    title: "Slice a pyramid.",
-    lead: "What shape do you get? Rotate the model to see the cross section.",
-    shot: SHOTS.stem,
+    icon: Leaf,
+    eyebrow: "Drawing tools",
+    title: "Follow the energy.",
+    lead: "See where light drives the flow of electrons, then follow carbon through the Calvin cycle. Choose a page to explore.",
+    studies: [
+      { title: "Chloroplast", image: SHOTS.chloroplast },
+      { title: "Light reactions", image: SHOTS.transport },
+      { title: "Calvin cycle", image: SHOTS.calvin },
+    ],
     tiles: [
-      { title: "Build a solid", body: "Start with a pyramid, prism or cylinder and place points along its edges or rim." },
-      { title: "Find intersections", body: "Define a plane through three points and see where it crosses the edges of your solid." },
-      { title: "Check another angle", body: "Turn the model to see which lines actually meet and which only appear to cross." },
+      { title: "Build up the drawing", body: "Sketch the outline first, then add shading and labels in a different ink." },
+      { title: "Give color a job", body: "Use one color for electrons and another for protons so you can trace each path at a glance." },
+      { title: "Make room as you go", body: "Lasso a drawing and move it aside when you need space for one more step." },
     ],
   },
 ];
 
-function Showcase({ id, tone, icon, eyebrow, title, lead, shot, tiles, edge, flip }: ShowcaseData & { edge?: "start"; flip: boolean }) {
+function Showcase({ id, tone, icon, eyebrow, title, lead, shot, studies, tiles, edge, flip }: ShowcaseData & { edge?: "start"; flip: boolean }) {
+  const [selected, setSelected] = useState(0);
   const stage = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: stage, offset: ["start end", "center center"] });
@@ -187,9 +194,25 @@ function Showcase({ id, tone, icon, eyebrow, title, lead, shot, tiles, edge, fli
 
   return (
     <Section id={id} tone={tone} icon={icon} eyebrow={eyebrow} title={title} lead={lead} edge={edge}>
+      {studies && (
+        <div role="group" aria-label="Photosynthesis notebook pages" className="mt-8 flex flex-wrap justify-center gap-2 sm:gap-3">
+          {studies.map(({ title: label, image }, index) => (
+            <button key={image.file} type="button" onClick={() => setSelected(index)}
+              aria-pressed={index === selected} aria-controls="study-page"
+              className={`rounded-full border px-4 py-2.5 text-sm font-medium transition-colors sm:px-6 sm:text-base ${index === selected ? "border-tone bg-surface text-ink ring-1 ring-tone" : "border-line bg-surface-2 text-ink-2 hover:text-ink"}`}>
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
       <div ref={stage} className="stage mt-10 p-[5%] [perspective:1800px] md:mt-12 md:px-[8%]">
         <motion.div style={{ rotateX, rotateY, scale }} className="origin-bottom">
-          <Device shot={shot} />
+          {studies ? (
+            <div id="study-page" aria-live="polite" aria-atomic="true">
+              <span className="sr-only">{studies[selected].title}</span>
+              <Device shot={studies[selected].image} />
+            </div>
+          ) : <Device shot={shot} />}
         </motion.div>
       </div>
       <div className="mt-4 grid gap-4 lg:grid-cols-3">
@@ -207,14 +230,14 @@ function Showcase({ id, tone, icon, eyebrow, title, lead, shot, tiles, edge, fli
 /* Privacy: three facts from the Privacy Policy. */
 
 const PRIVACY = [
-  { icon: Cloud, title: "Private iCloud sync", body: "Compatible versions of Lilypad sync notebooks through your private iCloud account." },
-  { icon: ShieldCheck, title: "On-device search", body: "Your iPad or Mac searches PDF text and builds outlines without uploading the document for processing." },
+  { icon: Cloud, title: "Private iCloud sync", body: "Sign in to the same Lilypad and iCloud accounts to sync notebooks across compatible devices." },
+  { icon: ShieldCheck, title: "On-device search", body: "Your Mac searches PDF text and builds outlines on the device." },
   { icon: EyeSlash, title: "No ad tracking", body: "We never sell your account or payment information or use it to target ads." },
 ];
 
 function Privacy() {
   return (
-    <Section id="privacy" tone="teal" icon={ShieldCheck} eyebrow="Privacy" title="Your notes stay private." lead="Lilypad keeps your notebooks separate from your billing details.">
+    <Section id="privacy" tone="teal" icon={ShieldCheck} eyebrow="Privacy" title="Your notebook is personal." lead="Search your notes on your Mac. Sync them through your private iCloud account.">
       <ul className="mt-10 grid gap-4 md:mt-12 md:grid-cols-3">
         {PRIVACY.map(({ icon: Icon, title, body }, index) => (
           <li key={title}>

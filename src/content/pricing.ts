@@ -7,17 +7,15 @@ const plans = [
 ] as const;
 
 export const PERIODS = plans.map(plan => {
-  const monthlyTotal = plans[0].usCents * plan.months;
+  const monthlyTotal = plans[0].macVnd * plan.months;
   return {
     ...plan,
     price: `$${(plan.usCents / 100).toFixed(2)}`,
     macPrice: `${plan.macVnd.toLocaleString("en-US")} VND`,
-    // Only claim whole percentages saved against the monthly US iPad price.
-    save: Math.floor(100 * (monthlyTotal - plan.usCents) / monthlyTotal),
+    // Compare one Mac pass with the same number of one-month passes.
+    save: Math.floor(100 * (monthlyTotal - plan.macVnd) / monthlyTotal),
   };
 });
-
-export const YEARLY_PRICE = PERIODS.find(plan => plan.id === "yearly")!.price;
 
 // Reserved for the future in-app release.
 const showAICredits = false;
@@ -25,9 +23,9 @@ const showAICredits = false;
 export const FREE_FEATURES = [
   "3 notebooks and 1 whiteboard",
   "Edit the first 20 pages of each notebook",
-  "All writing tools and 2D shapes",
+  "Pens, highlighters and 2D shapes",
   "PDF markup, text search and outlines",
-  "Presentation mode and full PDF export",
+  "Presentation mode and PDF export",
 ];
 
 export const PRO_FEATURES = [
@@ -49,11 +47,11 @@ export const FREE_VS_PRO: CompareGroup[] = [
       { label: "Notebooks", free: "3", pro: "Unlimited" },
       { label: "Editable pages per notebook", free: "20", pro: "Unlimited" },
       { label: "Whiteboards", free: "1", pro: "Unlimited" },
-      { label: "All writing tools", free: true, pro: true },
+      { label: "Pens and highlighters", free: true, pro: true },
       { label: "PDF import and annotation", free: true, pro: true },
       { label: "Export", free: true, pro: true },
       { label: "Search selectable PDF text (match case, regex)", free: true, pro: true },
-      { label: "Automatic outlines for PDFs with selectable text", free: true, pro: true },
+      { label: "Automatic outlines for structured PDFs", free: true, pro: true },
       { label: "Presentation mode", free: true, pro: true },
     ],
   },
@@ -67,21 +65,3 @@ export const FREE_VS_PRO: CompareGroup[] = [
     ],
   },
 ];
-
-// best lists only the columns with a clear advantage for that row. Neutral rows are intentionally unhighlighted.
-export const COMPETITORS = ["Lilypad Pro", "Goodnotes Essential", "Notability Plus", "CollaNote Premium"] as const;
-export const COMPETITOR_ROWS: { label: string; values: Cell[]; best?: number[] }[] = [
-  { label: "US iPad price", values: [`${YEARLY_PRICE}/yr`, "$11.99/yr", "$19.99/yr", "$13.90 one-time"] },
-  { label: "Shorter plans", values: ["Monthly, quarterly", false, false, false], best: [0] },
-  { label: "Free tier", values: ["3 notebooks + 1 whiteboard", "3 files", "5 notes", "10 pages/note"] },
-  { label: "Sync", values: ["iCloud", "iCloud", "Notability Cloud", "iCloud"] },
-  { label: "Account needed", values: ["Sign in with Apple", "For cloud features", "For cloud", "For collaboration"] },
-  { label: "Automatic PDF headings", values: [true, false, false, false], best: [0] },
-  { label: "Regex Find", values: [true, false, false, false], best: [0] },
-  { label: "Split View", values: [true, true, "Multi-note", false] },
-  { label: "Audio synced to ink", values: [true, false, true, true] },
-  { label: "Geometry and 3D shapes", values: [true, false, false, false], best: [0] },
-  { label: "Handwriting search", values: ["-", true, true, false], best: [1, 2] },
-  { label: "AI features", values: [false, "Basic", "Limited", "AI pen/chat"], best: [1, 2, 3] },
-];
-export const COMPETITOR_NOTE = "Prices are US iPad references. Check the App Store for your local price. CollaNote is a one-time purchase. Competitor details checked November 2026.";
