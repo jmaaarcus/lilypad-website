@@ -50,7 +50,7 @@ export function PricingSection() {
 
 export function PricingFaqSection() {
   return (
-    <Section id="good-to-know" tone="indigo" icon={Question} eyebrow="Questions" title="Good to know." lead="Clear answers about subscriptions, your notebooks and using Lilypad on iPad." edge="end">
+    <Section id="good-to-know" tone="indigo" icon={Question} eyebrow="Questions" title="Good to know." lead="Questions about subscriptions, your notebooks and supported devices." edge="end">
       <div className="mt-10 md:mt-12"><Faq items={PRICING_FAQ} /></div>
     </Section>
   );
@@ -253,14 +253,14 @@ const PRICING_FAQ: FaqItem[] = [
     a: "Pro doesn't have a free trial. The free plan has no time limit, so you can keep using 3 notebooks and 1 whiteboard for as long as you like.",
   },
   {
-    q: "Can I use Lilypad on iPhone or Mac?",
-    a: "No. Lilypad is made for iPad and requires iPadOS 18 or later.",
+    q: "Which devices can run Lilypad?",
+    a: "Lilypad runs on iPad with iPadOS 18 or later and on Apple silicon Macs with macOS 15 or later. You can download the Mac app from the top of this page. There’s no iPhone version.",
   },
   {
     q: "Where are my notebooks stored?",
     a: (
       <>
-        Your notebooks stay on your iPad and sync through iCloud when it's enabled. Each Apple ID has its own notebooks, and we can't see what's inside. You can read more in the{" "}
+        Your notebooks are stored on your device. Compatible versions sync through your private iCloud database. The iPad 1.0 release (build 7) uses an older format and can’t sync directly with this Mac release. You can read more in the{" "}
         <Link to="/privacy" className="text-accent underline underline-offset-4">Privacy Policy</Link>.
       </>
     ),

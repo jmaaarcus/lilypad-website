@@ -19,7 +19,7 @@ export function BetaInstall() {
       <article className="prose-legal mt-10 min-w-0">
         <h2>Bạn cần chuẩn bị</h2>
         <ul>
-          <li><strong>iPad</strong> chạy <strong>iPadOS 18 trở lên</strong>. Lilypad chỉ dành cho iPad, không cài được trên iPhone hay Mac. Kiểm tra tại <strong>Cài đặt → Cài đặt chung → Giới thiệu</strong>.</li>
+          <li><strong>iPad</strong> chạy <strong>iPadOS 18 trở lên</strong>. Bản TestFlight này chỉ dành cho iPad. Bạn có thể tải bản dành cho Mac trên trang chủ Lilypad. Kiểm tra tại <strong>Cài đặt → Cài đặt chung → Giới thiệu</strong>.</li>
           <li><strong>Tài khoản Apple</strong> đã đăng nhập App Store trên iPad.</li>
           <li><strong>Kết nối mạng</strong> ổn định.</li>
         </ul>
