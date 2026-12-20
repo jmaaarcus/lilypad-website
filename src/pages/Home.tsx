@@ -6,7 +6,7 @@ import { PricingFaqSection, PricingSection } from "../components/PricingSection"
 import { Reveal } from "../components/Reveal";
 import { Section } from "../components/Section";
 import { SHOTS, type Shot } from "../content/screenshots";
-import { MAC_DOWNLOAD_URL } from "../content/site";
+import { MAC_DOWNLOAD_URL, MAC_VERSION } from "../content/site";
 
 const HeroScene = lazy(() => import("../components/HeroScene"));
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -50,7 +50,7 @@ class SceneBoundary extends Component<{ children: ReactNode; onError: () => void
 const FACTS = [
   { value: "Free", label: "3 notebooks and 1 whiteboard" },
   { value: "Pro", label: "Unlimited editable pages" },
-  { value: "Mac", label: "Apple silicon, macOS 15 or later" },
+  { value: `Mac ${MAC_VERSION}`, label: "Apple silicon, macOS 15 or later" },
   { value: "iPad", label: "Coming to the App Store" },
 ];
 
