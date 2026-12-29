@@ -67,8 +67,8 @@ function Hero() {
         <div className="product-hero">
           <motion.div variants={item} className="product-copy">
             <h1 id="home-title" className="display">Lilypad.</h1>
-            <p className="product-tagline">Missed a beat? Run it back.</p>
-            <p className="lede">You’re halfway through sketching a leaf when the professor drops a hint for the exam. Record with Pro as you write, then click that leaf to hear the hint again.</p>
+            <p className="product-tagline">“Next slide.” Already?!</p>
+            <p className="lede">Skip copying the whole slide. Write right on it, scoot your notes over, and keep going. Recording with Pro? Click that frantic little scribble to hear what you missed.</p>
             <div className="hero-actions">
               <a href={MAC_DOWNLOAD_URL} className="pill">
                 Download for Mac <DownloadSimple size={21} weight="bold" aria-hidden="true" />
