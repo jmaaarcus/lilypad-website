@@ -3,7 +3,7 @@ import { AppleLogo } from "@phosphor-icons/react";
 import { APP_STORE_URL, CTA_LABEL } from "../content/site";
 
 export function AppStoreButton({ className = "" }: { className?: string }) {
-  const style = `btn btn-primary h-12 px-3 text-sm ${className}`;
+  const style = `pill h-12 px-3 text-sm ${className}`;
   if (!APP_STORE_URL) {
     return (
       <Link to="/installation-beta" className={style} hrefLang="vi">

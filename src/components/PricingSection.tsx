@@ -20,7 +20,7 @@ export function PricingSection() {
   const featureCount = Math.max(FREE_FEATURES.length, PRO_FEATURES.length);
 
   return (
-    <Section id="pricing" tone="orange" icon={Tag} eyebrow="Pricing" title="Start with three free notebooks." lead="Use Free for as long as you like. Choose a Pro pass for one month, three months or a year.">
+    <Section id="pricing" icon={Tag} eyebrow="Pricing" title="Start with three free notebooks." lead="Use Free for as long as you like. Choose a Pro pass for one month, three months or a year.">
         <div className="mt-10 flex md:mt-12">
           <BillingToggle value={period} onChange={setPeriod} />
         </div>
@@ -47,7 +47,7 @@ export function PricingSection() {
 
 export function PricingFaqSection() {
   return (
-    <Section id="good-to-know" tone="indigo" icon={Question} eyebrow="Questions" title="Before you choose." lead="What a Pro pass covers and what happens when it ends." edge="end">
+    <Section id="good-to-know" icon={Question} eyebrow="Questions" title="Before you choose." lead="What a Pro pass covers and what happens when it ends.">
       <div className="mt-10 md:mt-12"><Faq items={PRICING_FAQ} /></div>
     </Section>
   );
@@ -67,7 +67,7 @@ function BillingToggle({ value, onChange }: { value: PeriodId; onChange: (period
   };
 
   return (
-    <div role="radiogroup" aria-label="Mac pass length" onKeyDown={onKey} className="grid w-full max-w-md grid-cols-3 rounded-[10px] border border-line bg-surface-2 p-1">
+    <div role="radiogroup" aria-label="Mac pass length" onKeyDown={onKey} className="billing-options grid w-full max-w-md grid-cols-3">
       {PERIODS.map((period, itemIndex) => {
         const active = period.id === value;
         return (
@@ -79,11 +79,11 @@ function BillingToggle({ value, onChange }: { value: PeriodId; onChange: (period
             aria-checked={active}
             tabIndex={active ? 0 : -1}
             onClick={() => onChange(period.id)}
-            className="relative flex flex-col items-center justify-center rounded-[8px] px-0.5 py-2 text-center sm:px-3"
+            className="relative flex flex-col items-center justify-center rounded-full px-0.5 py-2 text-center sm:px-3"
           >
-            {active && <motion.span layoutId="billing-pill" className="absolute inset-0 rounded-[8px] border border-line bg-surface shadow-soft" transition={{ type: "spring", stiffness: 380, damping: 32 }} />}
-            <span className="relative text-xs font-semibold text-ink sm:text-sm">{period.label}</span>
-            <span className={`relative text-xs ${active && period.save ? "font-medium text-tone" : "text-ink-3"}`}>{period.save ? <>Save {period.save}%<span className="sr-only"> on Mac</span></> : "1 month"}</span>
+            {active && <motion.span layoutId="billing-pill" className="absolute inset-0 rounded-full bg-ink" transition={{ type: "spring", stiffness: 380, damping: 32 }} />}
+            <span className="relative text-xs font-medium sm:text-sm">{period.label}</span>
+            <span className={`relative text-xs ${active ? "text-white" : "text-ink-3"}`}>{period.save ? <>Save {period.save}%<span className="sr-only"> on Mac</span></> : "1 month"}</span>
           </button>
         );
       })}
@@ -100,7 +100,7 @@ function PlanCard({ id, name, mac, duration, features }: {
   return (
     <article
       aria-labelledby={`${id}-plan-title`}
-      className="grid min-w-0 rounded-card border border-line bg-surface p-5 sm:p-7 lg:p-8"
+      className="grid min-w-0 rounded-card p-5 sm:p-7 lg:p-8"
     >
       <h3 id={`${id}-plan-title`} className="text-2xl font-semibold tracking-tight">{name}</h3>
       <dl className="my-5 grid gap-3" aria-live="polite" aria-atomic="true">

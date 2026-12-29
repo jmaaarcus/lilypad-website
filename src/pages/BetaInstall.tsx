@@ -1,16 +1,16 @@
 import { ArrowLeft, ArrowUpRight } from "@phosphor-icons/react";
 import { Link } from "react-router";
-import { CONTACT_EMAIL, TESTFLIGHT_URL } from "../content/site";
+import { TESTFLIGHT_URL } from "../content/site";
 
 /** Vietnamese guide for external testers joining the beta through the public TestFlight link. */
 export function BetaInstall() {
   return (
     <div lang="vi" className="page pb-[4.5rem] pt-10 md:pb-24">
-      <header className="mt-14 border-b border-line pb-10">
+      <header className="mt-4 border-b border-line pb-10">
         <Link to="/" className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-3 transition-colors hover:text-accent"><ArrowLeft size={15} aria-hidden="true" /> Về trang Lilypad</Link>
         <h1 className="display title-page mt-5 max-w-[16ch]">Cài bản beta Lilypad qua TestFlight</h1>
         <p className="lede mt-5 max-w-[52ch]">Dùng thử tính năng mới trước khi phát hành chính thức. Chỉ mất khoảng 2–3 phút.</p>
-        <a href={TESTFLIGHT_URL} className="btn btn-primary mt-8 inline-flex items-center gap-2">
+        <a href={TESTFLIGHT_URL} className="pill mt-8 inline-flex items-center gap-2">
           Tham gia beta trên TestFlight <ArrowUpRight size={16} aria-hidden="true" />
         </a>
         <p className="mt-3 text-sm text-ink-3">Hãy mở trang này trên iPad bạn muốn cài, rồi nhấn nút trên.</p>
@@ -74,7 +74,6 @@ export function BetaInstall() {
           <li>Kết quả mong muốn và kết quả thực tế.</li>
           <li>Lỗi có lặp lại không, và cách để lặp lại.</li>
         </ul>
-        <p>Bạn cũng có thể gửi email trực tiếp tới <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
 
         <h2>Lưu ý quan trọng</h2>
         <ul>

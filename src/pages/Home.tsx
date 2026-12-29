@@ -1,4 +1,4 @@
-import { BookOpenText, Cloud, Columns, Leaf, DownloadSimple, EyeSlash, ShieldCheck, Tag } from "@phosphor-icons/react";
+import { BookOpenText, Cloud, Columns, Leaf, DownloadSimple, EyeSlash, ShieldCheck, ArrowDown, StarFour } from "@phosphor-icons/react";
 import { motion, useInView, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { Component, Suspense, lazy, useRef, useState, type ReactNode } from "react";
 import { Device } from "../components/Device";
@@ -15,7 +15,7 @@ export function Home() {
   return (
     <>
       <Hero />
-      {SHOWCASES.map((showcase, index) => <Showcase key={showcase.id} {...showcase} edge={index === 0 ? "start" : undefined} flip={index % 2 === 1} />)}
+      {SHOWCASES.map((showcase, index) => <Showcase key={showcase.id} {...showcase} flip={index % 2 === 1} />)}
       <Privacy />
       <PricingSection />
       <PricingFaqSection />
@@ -60,7 +60,9 @@ function Hero() {
   const inView = useInView(ref, { margin: "120px" });
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const [webgl, setWebgl] = useState(canUseWebGL);
-  const tilt = useTransform(scrollYProgress, [0, 0.7], [reduce ? 0 : 9, 0]);
+  const tilt = useTransform(scrollYProgress, [0, 0.8], [reduce ? 0 : 7, 0]);
+  const yaw = useTransform(scrollYProgress, [0, 0.8], [reduce ? 0 : -14, 0]);
+  const roll = useTransform(scrollYProgress, [0, 0.8], [reduce ? 0 : 4, 0]);
 
   const item = {
     hidden: { opacity: 0, y: reduce ? 0 : 18 },
@@ -68,49 +70,45 @@ function Hero() {
   };
 
   return (
-    <section ref={ref} aria-labelledby="home-title" className="tone-blue relative isolate overflow-hidden">
-      <div aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 h-[720px] bg-[radial-gradient(60%_60%_at_15%_0%,rgb(59_120_229/0.16),transparent),radial-gradient(50%_50%_at_90%_10%,rgb(139_92_246/0.12),transparent)]" />
-
-      <motion.div className="page pt-16 md:pt-24" initial="hidden" animate="show" variants={{ show: { transition: { staggerChildren: 0.09 } } }}>
-        <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-center">
-          <motion.h1 id="home-title" variants={item} className="display title-page max-w-[11ch]">
-            Draw what <span className="block bg-[linear-gradient(100deg,#2b67d6,#8b5cf6)] bg-clip-text text-transparent">you learn.</span>
-          </motion.h1>
-          <motion.div variants={item} className="max-w-[30rem]">
+    <section ref={ref} aria-labelledby="home-title" className="product-cover">
+      <motion.div className="page" initial="hidden" animate="show" variants={{ show: { transition: { staggerChildren: 0.09 } } }}>
+        <div className="product-hero">
+          <motion.div variants={item} className="product-copy">
+            <h1 id="home-title" className="display">Lilypad.</h1>
+            <p className="product-tagline">Draw what you learn.</p>
             <p className="lede">Draw the whole leaf. Label a single cell. Work through the chemistry inside it, all in one notebook for Mac.</p>
-            <div className="hero-actions mt-6">
-              <a href={MAC_DOWNLOAD_URL} className="btn btn-primary">
-                <DownloadSimple size={18} weight="bold" aria-hidden="true" />
-                Download for Mac
+            <div className="hero-actions">
+              <a href={MAC_DOWNLOAD_URL} className="pill">
+                Download for Mac <DownloadSimple size={21} weight="bold" aria-hidden="true" />
               </a>
-              <a href="#pricing" className="btn btn-ghost">
-                <Tag size={18} weight="bold" aria-hidden="true" />
-                View pricing
+              <a href="#pricing" className="navlink inline-flex items-center gap-2">
+                View pricing <ArrowDown size={18} weight="bold" aria-hidden="true" />
               </a>
             </div>
+          </motion.div>
+          <motion.div variants={item} className="product-art">
+            <StarFour className="spark spark-a" weight="fill" aria-hidden="true" />
+            <StarFour className="spark spark-b" weight="fill" aria-hidden="true" />
+            <StarFour className="spark spark-c" weight="fill" aria-hidden="true" />
+            <motion.div className="product-window" style={{ rotateX: tilt, rotateY: yaw, rotateZ: roll }}>
+              <Device shot={SHOTS.hero} priority />
+            </motion.div>
+            {webgl && (
+              <div className="pointer-events-none absolute inset-0 hidden md:block" aria-hidden="true">
+                <SceneBoundary onError={() => setWebgl(false)}>
+                  <Suspense fallback={null}>
+                    <HeroScene progress={scrollYProgress} animate={!reduce} active={inView} />
+                  </Suspense>
+                </SceneBoundary>
+              </div>
+            )}
           </motion.div>
         </div>
-
-        <motion.div variants={item} className="stage mt-12 flex aspect-[4/3] items-center justify-center [perspective:1800px] md:mt-16 md:aspect-[2.1/1]">
-          {webgl && (
-            <div className="absolute inset-0 hidden md:block" aria-hidden="true">
-              <SceneBoundary onError={() => setWebgl(false)}>
-                <Suspense fallback={null}>
-                  <HeroScene progress={scrollYProgress} animate={!reduce} active={inView} />
-                </Suspense>
-              </SceneBoundary>
-            </div>
-          )}
-          <motion.div className="relative w-[91%] md:w-[60%]" style={{ rotateX: tilt }}>
-            <Device shot={SHOTS.hero} priority />
-          </motion.div>
-        </motion.div>
-
-        <motion.dl variants={item} className="grid grid-cols-2 gap-x-4 border-b border-line py-6 md:grid-cols-4 md:py-8">
-          {FACTS.map((fact) => (
-            <div key={fact.value} className="py-2">
-              <dt className="text-3xl font-semibold tracking-[-0.04em] md:text-4xl">{fact.value}</dt>
-              <dd className="mt-1 text-sm text-ink-2">{fact.label}</dd>
+        <motion.dl variants={item} className="product-facts grid grid-cols-2 md:grid-cols-4">
+          {FACTS.map(({ value, label }) => (
+            <div key={value}>
+              <dt>{value}</dt>
+              <dd>{label}</dd>
             </div>
           ))}
         </motion.dl>
@@ -123,7 +121,6 @@ function Hero() {
 
 type ShowcaseData = {
   id: string;
-  tone: "blue" | "violet" | "green";
   icon: typeof BookOpenText;
   eyebrow: string;
   title: string;
@@ -137,7 +134,6 @@ type ShowcaseData = {
 const SHOWCASES: ShowcaseData[] = [
   {
     id: "features",
-    tone: "blue",
     icon: BookOpenText,
     eyebrow: "Notebooks and PDFs",
     title: "From leaf to cell.",
@@ -151,7 +147,6 @@ const SHOWCASES: ShowcaseData[] = [
   },
   {
     id: "split-audio",
-    tone: "violet",
     icon: Columns,
     eyebrow: "Split View and audio",
     title: "Spot the difference.",
@@ -165,7 +160,6 @@ const SHOWCASES: ShowcaseData[] = [
   },
   {
     id: "stem-tools",
-    tone: "green",
     icon: Leaf,
     eyebrow: "Drawing tools",
     title: "Follow the energy.",
@@ -183,7 +177,7 @@ const SHOWCASES: ShowcaseData[] = [
   },
 ];
 
-function Showcase({ id, tone, icon, eyebrow, title, lead, shot, studies, tiles, edge, flip }: ShowcaseData & { edge?: "start"; flip: boolean }) {
+function Showcase({ id, icon, eyebrow, title, lead, shot, studies, tiles, flip }: ShowcaseData & { flip: boolean }) {
   const [selected, setSelected] = useState(0);
   const stage = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
@@ -193,13 +187,13 @@ function Showcase({ id, tone, icon, eyebrow, title, lead, shot, studies, tiles, 
   const scale = useTransform(scrollYProgress, [0, 1], [reduce ? 1 : 0.9, 1]);
 
   return (
-    <Section id={id} tone={tone} icon={icon} eyebrow={eyebrow} title={title} lead={lead} edge={edge}>
+    <Section id={id} icon={icon} eyebrow={eyebrow} title={title} lead={lead}>
       {studies && (
         <div role="group" aria-label="Photosynthesis notebook pages" className="mt-8 flex flex-wrap justify-center gap-2 sm:gap-3">
           {studies.map(({ title: label, image }, index) => (
             <button key={image.file} type="button" onClick={() => setSelected(index)}
               aria-pressed={index === selected} aria-controls="study-page"
-              className={`rounded-full border px-4 py-2.5 text-sm font-medium transition-colors sm:px-6 sm:text-base ${index === selected ? "border-tone bg-surface text-ink ring-1 ring-tone" : "border-line bg-surface-2 text-ink-2 hover:text-ink"}`}>
+              className={`rounded-full border px-4 py-2.5 text-sm font-medium transition-colors sm:px-6 sm:text-base ${index === selected ? "border-ink bg-ink text-white" : "border-ink text-ink hover:bg-yellow-100"}`}>
               {label}
             </button>
           ))}
@@ -215,9 +209,9 @@ function Showcase({ id, tone, icon, eyebrow, title, lead, shot, studies, tiles, 
           ) : <Device shot={shot} />}
         </motion.div>
       </div>
-      <div className="mt-4 grid gap-4 lg:grid-cols-3">
+      <div className="feature-details">
         {tiles.map((tile, index) => (
-          <Reveal key={tile.title} delay={index * 0.06} className="tile">
+          <Reveal key={tile.title} delay={index * 0.06} className="feature-note">
             <h3 className="title-card">{tile.title}</h3>
             <p className="mt-2 leading-relaxed text-ink-2">{tile.body}</p>
           </Reveal>
@@ -237,8 +231,8 @@ const PRIVACY = [
 
 function Privacy() {
   return (
-    <Section id="privacy" tone="teal" icon={ShieldCheck} eyebrow="Privacy" title="Your notebook is personal." lead="Search your notes on your Mac. Sync them through your private iCloud account.">
-      <ul className="mt-10 grid gap-4 md:mt-12 md:grid-cols-3">
+    <Section id="privacy" icon={ShieldCheck} eyebrow="Privacy" title="Your notebook is personal." lead="Search your notes on your Mac. Sync them through your private iCloud account.">
+      <ul className="privacy-details">
         {PRIVACY.map(({ icon: Icon, title, body }, index) => (
           <li key={title}>
             <Reveal delay={index * 0.06} className="tile h-full">

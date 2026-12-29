@@ -8,7 +8,7 @@ export function Legal({ doc }: { doc: "privacy" | "terms" }) {
 
   return (
     <div className="page pb-[4.5rem] pt-10 md:pb-24">
-      <header className="mt-14 border-b border-line pb-10">
+      <header className="mt-4 border-b border-line pb-10">
         <Link to="/" className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-3 transition-colors hover:text-accent"><ArrowLeft size={15} aria-hidden="true" /> Back to Lilypad</Link>
         <h1 className="display title-page mt-5 max-w-[14ch]">{document.title}</h1>
         <p className="mt-4 text-sm text-ink-3">{document.meta}</p>

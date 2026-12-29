@@ -1,0 +1,229 @@
+/* Shared by the portfolio and the standalone Lilypad Pages build. */
+:root {
+  --ink: #191912;
+  --yellow: #ffda36;
+  --paper: #fcfaef;
+  --mint: #ace7ba;
+  --lilac: #c5b1ff;
+  --sky: #badaff;
+  --card-radius: clamp(1.4rem, 2.5vw, 2.6rem);
+  --headline: 'Comfortaa Variable', sans-serif;
+  --gap: clamp(1.25rem, 2.1vw, 2.25rem);
+  --headline-weight: 440;
+  --body: 'Manrope Variable', sans-serif;
+  font-family: var(--body);
+  color: var(--ink);
+  background: var(--paper);
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  scroll-behavior: smooth;
+}
+* {
+  box-sizing: border-box;
+}
+::selection {
+  background: #21211c;
+  color: #ffdc37;
+}
+a,
+button {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+:focus-visible {
+  outline: 3px solid #4241ca;
+  outline-offset: 5px;
+}
+.wrap,
+.page {
+  width: min(86%, 1370px);
+  margin-inline: auto;
+}
+.site-header {
+  padding-block: clamp(1.5rem, 2.6vw, 2.8rem);
+  position: relative;
+  z-index: 2;
+}
+.brand {
+  font: 560 clamp(22px, 1.9vw, 31px)/1 var(--headline);
+  letter-spacing: -0.055em;
+  gap: 0.4em;
+}
+.brand img {
+  width: 1.46em;
+  transform: rotate(-7deg);
+  transition: transform 0.42s cubic-bezier(0.2, 1.8, 0.5, 1);
+}
+.brand:hover img {
+  transform: rotate(9deg);
+}
+.site-nav {
+  font-size: clamp(0.96rem, 1.12vw, 1.11rem);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  gap: clamp(2rem, 3.45vw, 3.7rem);
+}
+.navlink {
+  position: relative;
+  padding-block: 0.5em;
+}
+.navlink:after {
+  content: '';
+  height: 2px;
+  background: currentColor;
+  position: absolute;
+  bottom: 0.27em;
+  left: 0;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.26s;
+}
+.navlink[aria-current]:after,
+.navlink:hover:after {
+  transform: scaleX(1);
+}
+.outline-link {
+  border: 1.6px solid;
+  border-radius: 4em;
+  padding: 0.69em 1.2em;
+  gap: 0.6em;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.outline-link:hover {
+  background: var(--ink);
+  color: var(--yellow);
+  border-color: var(--ink);
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ink);
+  color: white;
+  border-radius: 5rem;
+  gap: 1.25em;
+  padding: 1.05em 1.65em;
+  font-size: clamp(1rem, 1.22vw, 1.2rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  transition:
+    transform 0.28s,
+    box-shadow 0.28s;
+}
+.pill svg {
+  transition: transform 0.28s;
+}
+.pill:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 7px 0 #0002;
+}
+.pill:hover svg:last-child {
+  transform: translate(2px, -2px);
+}
+.pill:active {
+  transform: translateY(1px);
+}
+.spark {
+  position: absolute;
+  font-size: clamp(30px, 3.45vw, 58px);
+  pointer-events: none;
+}
+.spark-a {
+  left: 6%;
+  top: 22%;
+  transform: rotate(10deg);
+}
+.spark-b {
+  right: 4%;
+  top: 7%;
+  font-size: clamp(34px, 4.7vw, 75px);
+  transform: rotate(-9deg);
+}
+.spark-c {
+  right: 1%;
+  top: 21%;
+  font-size: clamp(16px, 2.1vw, 34px);
+}
+.site-footer {
+  position: relative;
+  background: var(--ink);
+  color: #fcfaef;
+  padding-block: 2rem;
+  letter-spacing: -0.012em;
+  font-size: 1rem;
+}
+.site-footer .wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.site-footer a {
+  margin-left: auto;
+}
+.site-footer a:hover {
+  color: var(--yellow);
+}
+@media (max-width: 960px) {
+  .wrap, .page {
+    width: 89%;
+  }
+  .site-nav {
+    gap: 1.8rem;
+  }
+}
+@media (max-width: 767px) {
+  .wrap, .page {
+    width: 88%;
+  }
+  .site-header {
+    padding-block: 1.45rem;
+  }
+  .brand {
+    font-size: min(1.24rem, 4.45vw);
+  }
+  .brand img {
+    width: 1.56em;
+  }
+  .site-header .site-nav {
+    gap: clamp(8px, 4vw - 3px, 26px);
+    font-size: clamp(0.75rem, 3.5vw, 0.88rem);
+    white-space: nowrap;
+  }
+  .pill {
+    padding: 0.9em 1.35em;
+    font-size: 0.98rem;
+  }
+  .site-footer {
+    padding-block: 1.6rem;
+    font-size: clamp(0.75rem, 3.45vw, 1rem);
+  }
+
+  .spark-a {
+    top: 20%;
+    left: 5%;
+  }
+  .spark-b {
+    right: 6%;
+    top: 6%;
+  }
+  .spark-c {
+    right: 3%;
+    top: 16%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    scroll-behavior: auto;
+  }
+  :root *,
+  :root *::before,
+  :root *::after {
+    transition: none;
+    animation: none;
+  }
+}

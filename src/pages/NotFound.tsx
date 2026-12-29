@@ -8,7 +8,7 @@ export function NotFound() {
       <div className="css-cube [--s:64px]" aria-hidden="true">{Array.from({ length: 6 }, (_, i) => <span key={i} />)}</div>
       <h1 className="display title-page mt-12 max-w-[10ch]">This page isn't here.</h1>
       <p className="lede mt-6 max-w-[42ch]">The link may be old, or the address may have a typo. Let's get you back to Lilypad.</p>
-      <Link to="/" className="btn btn-primary mt-9 h-12 px-6 text-sm"><ArrowLeft size={16} aria-hidden="true" /> Back to Home</Link>
+      <Link to="/" className="pill mt-9 h-12 px-6 text-sm"><ArrowLeft size={16} aria-hidden="true" /> Back to Home</Link>
     </div>
   );
 }

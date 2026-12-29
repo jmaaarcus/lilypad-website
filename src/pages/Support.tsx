@@ -1,4 +1,4 @@
-import { ArrowUpRight, EnvelopeSimple } from "@phosphor-icons/react";
+import { ArrowUpRight } from "@phosphor-icons/react";
 import { Link } from "react-router";
 import { Faq, type FaqItem } from "../components/Faq";
 import { Reveal } from "../components/Reveal";
@@ -29,7 +29,7 @@ const SUPPORT_FAQ: FaqItem[] = [
     q: "Where can I request a refund?",
     a: (
       <>
-        For App Store purchases, use <a href="https://reportaproblem.apple.com/" className="text-accent underline underline-offset-4">Apple’s refund portal</a>. For a Mac VietQR payment, email <a className="text-accent underline underline-offset-4" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> with your order reference.
+        For App Store purchases, use <a href="https://reportaproblem.apple.com/" className="text-accent underline underline-offset-4">Apple’s refund portal</a>. For a Mac VietQR payment, email <a className="text-accent underline underline-offset-4" href={`mailto:${CONTACT_EMAIL}`}>the developer</a> with your order reference.
       </>
     ),
   },
@@ -47,24 +47,18 @@ const SUPPORT_FAQ: FaqItem[] = [
 export function Support() {
   return (
     <div className="relative isolate overflow-hidden">
-      <div aria-hidden="true" className="paper-grid absolute inset-x-0 top-0 -z-10 h-[620px]" />
       <div className="page pb-[4.5rem] pt-10 md:pb-24">
-        <header className="mt-14 grid gap-12 md:grid-cols-[1.05fr_0.95fr] md:items-center md:gap-16">
+        <header className="support-heading">
           <Reveal>
             <h1 className="display title-page max-w-[9ch]">How can we help?</h1>
             <p className="lede mt-6 max-w-[44ch]">
               Tell us what happened, which version of Lilypad you’re using and what you expected to see. Please leave out private notes and account details.
             </p>
           </Reveal>
-          <Reveal delay={0.1} className="[perspective:1400px]">
-              <div className="rounded-panel bg-[linear-gradient(155deg,#1f56bd,#3b78e5_55%,#6d9cf0)] p-8 text-white shadow-lift sm:p-10">
-                <span className="grid h-12 w-12 place-items-center rounded-full bg-white/15"><EnvelopeSimple size={24} weight="duotone" aria-hidden="true" /></span>
-                <p className="mt-8 text-sm font-medium text-white/80">Email the developer</p>
-                <a href={`mailto:${CONTACT_EMAIL}`} className="mt-2 inline-flex items-center gap-2 break-all text-xl font-semibold tracking-[-0.02em] underline-offset-4 hover:underline sm:text-2xl">
-                  {CONTACT_EMAIL}<ArrowUpRight size={18} aria-hidden="true" />
-                </a>
-                <p className="mt-6 text-white/80">A direct line to the person who makes Lilypad.</p>
-              </div>
+          <Reveal delay={0.1}>
+            <a className="pill" href={`mailto:${CONTACT_EMAIL}`}>
+              Email support <ArrowUpRight size={21} weight="bold" aria-hidden="true" />
+            </a>
           </Reveal>
         </header>
 
