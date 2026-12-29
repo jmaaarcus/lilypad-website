@@ -1,6 +1,6 @@
 import { Check, Tag, X } from "@phosphor-icons/react";
 import { motion, useReducedMotion } from "motion/react";
-import { useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import { useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { Link } from "react-router";
 import { Reveal } from "./Reveal";
 import { Section } from "./Section";
@@ -134,40 +134,32 @@ function Mark({ value, label }: { value: boolean | string; label: string }) {
   return <span className="tabular-nums">{value}</span>;
 }
 
-function TableShell({ label, children, hint }: { label: string; children: ReactNode; hint: string }) {
-  return (
-    <>
-      <div className="table-card mt-4 w-full overflow-x-auto" tabIndex={0} role="region" aria-label={label}>{children}</div>
-      <p className="mt-2 text-xs text-ink-3 md:hidden">{hint}</p>
-    </>
-  );
-}
-
 function FreeVsPro() {
   return (
-    <Reveal className="mt-12">
-      <h3 className="title-card">Compare Free and Pro</h3>
-      <TableShell label="Free and Pro plan comparison" hint="Swipe sideways to compare plans.">
-        <table className="w-full min-w-[30rem] border-collapse text-left text-sm">
-          <caption className="sr-only">Features and limits in the Free and Lilypad Pro plans</caption>
-          <thead>
-            <tr className="text-ink-3">
-              <th scope="col" className="px-5 py-3 font-medium">Feature</th>
-              <th scope="col" className="w-40 px-4 py-3 text-center font-medium">Free</th>
-              <th scope="col" className="w-40 px-4 py-3 text-center font-medium">Pro</th>
-            </tr>
-          </thead>
-          <tbody>
-            {FREE_VS_PRO.flatMap((group) => group.rows).map((row) => (
-              <tr key={row.label} className="border-t border-line/70">
-                <th scope="row" className="px-5 py-2.5 font-medium text-ink">{row.label}</th>
-                <td className="px-4 py-2.5 text-center"><Mark value={row.free} label={row.label} /></td>
-                <td className="px-4 py-2.5 text-center"><Mark value={row.pro} label={row.label} /></td>
+    <div id="compare" className="mt-12">
+      <h3 className="title-card">Compare Free and Pro on Mac</h3>
+      <div className="plan-comparison mt-4">
+        {FREE_VS_PRO.map((group) => (
+          <table key={group.title} aria-label={group.title}>
+            <thead>
+              <tr>
+                <th scope="col">{group.title}</th>
+                <th scope="col">Free</th>
+                <th scope="col">Pro</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </TableShell>
-    </Reveal>
+            </thead>
+            <tbody>
+              {group.rows.map((row) => (
+                <tr key={row.label} className="border-t border-line/70">
+                  <th scope="row">{row.label}</th>
+                  <td><Mark value={row.free} label={row.label} /></td>
+                  <td><Mark value={row.pro} label={row.label} /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ))}
+      </div>
+    </div>
   );
 }

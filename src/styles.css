@@ -209,9 +209,38 @@
     border-radius: var(--radius-panel);
   }
 
-  /* Comparison tables: hairline rows inside a bordered card. */
-  .table-card { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); }
-  .table-card thead tr { background: var(--surface-2); }
+  .plan-comparison {
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+  }
+  .plan-comparison table {
+    width: 100%;
+    table-layout: fixed;
+    font-size: clamp(0.8125rem, 1.5vw, 0.9375rem);
+    line-height: 1.45;
+  }
+  .plan-comparison table + table { border-top: 1px solid var(--line); }
+  .plan-comparison th, .plan-comparison td {
+    padding: 0.7rem 0.25rem;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  .plan-comparison th:first-child {
+    text-align: left;
+    padding-inline: clamp(0.75rem, 2vw, 1.5rem);
+  }
+  .plan-comparison thead th {
+    background: var(--surface-2);
+    font-weight: 500;
+    padding-block: 0.9rem;
+  }
+  .plan-comparison thead th:not(:first-child) { width: clamp(4.5rem, 21%, 10rem); }
+  .plan-comparison thead th:nth-child(2) { background: var(--sky); }
+  .plan-comparison thead th:nth-child(3) { background: var(--mint); }
+  .plan-comparison tbody th { font-weight: 400; }
+  .plan-comparison td > span { vertical-align: middle; }
 
   .paper-grid {
     background-image: radial-gradient(rgb(25 25 18 / 0.16) 1px, transparent 1.2px);

@@ -21,47 +21,82 @@ export const PERIODS = plans.map(plan => {
 const showAICredits = false;
 
 export const FREE_FEATURES = [
-  "3 notebooks and 1 whiteboard",
+  "3 notebooks and 1 infinite whiteboard",
   "Edit the first 20 pages of each notebook",
-  "Pens, highlighters and 2D shapes",
-  "PDF markup, text search and outlines",
-  "Presentation mode and PDF export",
+  "Read and export every page of a PDF",
+  "Work on two pages of one notebook at once",
+  "Build 3D models with the Interactive Shape Pack",
 ];
 
 export const PRO_FEATURES = [
   "Unlimited notebooks and whiteboards",
   "Edit every page in every notebook",
   "Two notebooks side by side in Split View",
-  "Lecture audio linked to your handwriting",
-  "Interactive geometry and 3D shapes",
+  "Record lectures as you write and replay them from your notes",
+  "Draw 3D solids directly on the page with Shapes",
   ...(showAICredits ? ["300 AI credits each month"] : []),
 ];
 
 type Cell = boolean | string;
-export interface CompareGroup { title: string; rows: { label: string; free: Cell; pro: Cell }[] }
+type CompareRow = { label: string; free: Cell; pro: Cell };
+export interface CompareGroup { title: string; rows: CompareRow[] }
+
+const both = (label: string): CompareRow => ({ label, free: true, pro: true });
+const proOnly = (label: string): CompareRow => ({ label, free: false, pro: true });
 
 export const FREE_VS_PRO: CompareGroup[] = [
   {
-    title: "Writing and Files",
+    title: "Library",
     rows: [
       { label: "Notebooks", free: "3", pro: "Unlimited" },
-      { label: "Editable pages per notebook", free: "20", pro: "Unlimited" },
-      { label: "Whiteboards", free: "1", pro: "Unlimited" },
-      { label: "Pens and highlighters", free: true, pro: true },
-      { label: "PDF import and annotation", free: true, pro: true },
-      { label: "Export", free: true, pro: true },
-      { label: "Search selectable PDF text (match case, regex)", free: true, pro: true },
-      { label: "Automatic outlines for structured PDFs", free: true, pro: true },
-      { label: "Presentation mode", free: true, pro: true },
+      { label: "Infinite whiteboards", free: "1", pro: "Unlimited" },
+      { label: "Editable pages per notebook", free: "First 20", pro: "All pages" },
+      both("Folders, favorites, and Trash"),
+      both("iCloud sync across devices"),
     ],
   },
   {
-    title: "Pro Tools",
+    title: "Reading and PDFs",
     rows: [
-      { label: "Split View (two notebooks side by side)", free: false, pro: true },
-      { label: "Audio recording linked to handwriting", free: false, pro: true },
-      { label: "Interactive geometry and 3D shapes", free: false, pro: true },
+      both("Two Page mode for facing pages in one notebook"),
+      proOnly("Split View for two notebooks side by side"),
+      both("Read and export every page of a PDF"),
+      both("Annotate PDFs, widen margins, and insert pages"),
+      both("Case-sensitive and regex search in selectable PDF text"),
+      both("Bookmarks and automatic outlines for structured PDFs"),
+      both("Refresh a linked PDF when the source file changes"),
+    ],
+  },
+  {
+    title: "Writing and drawing",
+    rows: [
+      both("Pens, highlighters, and scribble to erase"),
+      both("Freeform and rectangular lasso selection"),
+      both("Text, sticky notes, and image cropping"),
+      both("Ruler, protractor, and 2D shapes"),
+      proOnly("Draw 3D solids on the page with the Shapes tool"),
+      both("Whiteboard flowcharts and connectors"),
+    ],
+  },
+  {
+    title: "Optional Packs",
+    rows: [
+      both("Dictionary lookups and translation for selected PDF text"),
+      both("Build, rotate, and measure 3D models in Interactive Shape"),
+      both("Explore figures, tables, and references in Paper Explorer"),
+      both("Find sources and discover related papers"),
+      proOnly("Ask Assistant about a selected passage (uses credits)"),
       ...(showAICredits ? [{ label: "AI credits each month", free: false, pro: "300" }] : []),
+    ],
+  },
+  {
+    title: "Audio and sharing",
+    rows: [
+      both("Import and play audio"),
+      proOnly("Record audio linked to your handwriting"),
+      both("Present a notebook or whiteboard"),
+      both("Export selected pages as PDF, PNG, or JPEG"),
+      both("Share editable Lilypad files (.llpd) with recordings"),
     ],
   },
 ];
