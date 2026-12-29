@@ -7,10 +7,10 @@
   --lilac: #c5b1ff;
   --sky: #badaff;
   --card-radius: clamp(1.4rem, 2.5vw, 2.6rem);
-  --headline: 'Comfortaa Variable', sans-serif;
+  --body: 'Helvetica Neue', 'Inter Tight Variable', Helvetica, Arial, sans-serif;
+  --headline: var(--body);
   --gap: clamp(1.25rem, 2.1vw, 2.25rem);
-  --headline-weight: 440;
-  --body: 'Manrope Variable', sans-serif;
+  --headline-weight: 300;
   font-family: var(--body);
   color: var(--ink);
   background: var(--paper);
