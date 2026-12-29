@@ -26,7 +26,9 @@ export function Footer() {
           </nav>
         ))}
       </div>
-      <div className="page border-t border-line py-6 text-sm text-ink-3">Made by Anh Quoc Vo. 2026</div>
+      <div className="page border-t border-line py-6 text-sm text-ink-3">
+        <a href="/#du-an/lilypad" className="transition-colors hover:text-accent">Anh Quốc Võ 2026</a>
+      </div>
     </footer>
   );
 }
