@@ -11,6 +11,7 @@
   --headline: var(--body);
   --gap: clamp(1.25rem, 2.1vw, 2.25rem);
   --headline-weight: 300;
+  --headline-tracking: -0.024em;
   font-family: var(--body);
   color: var(--ink);
   background: var(--paper);

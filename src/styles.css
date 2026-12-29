@@ -45,7 +45,7 @@
 .product-copy h1 {
   margin-left: -0.04em;
   font-size: min(9.6vw, 10rem);
-  letter-spacing: -0.044em;
+  letter-spacing: var(--headline-tracking);
   line-height: 1.055;
 }
 .product-tagline {
@@ -126,7 +126,7 @@
 .display, .title-card, .prose-legal h2, .prose-legal h3, .plan-grid h3 {
   font-family: var(--headline);
   font-weight: var(--headline-weight);
-  letter-spacing: -0.035em;
+  letter-spacing: var(--headline-tracking);
   line-height: 1.15;
   text-wrap: balance;
 }
@@ -238,7 +238,7 @@
   }
 
   /* Comparison tables: hairline rows inside a bordered card. */
-  .table-card { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); }
+  .table-card { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); }
   .table-card thead tr { background: var(--surface-2); }
 
   .paper-grid {
