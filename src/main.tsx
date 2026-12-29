@@ -1,8 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Route, Routes } from "react-router";
-import "@fontsource-variable/comfortaa";
-import "@fontsource-variable/manrope";
+import "@fontsource-variable/inter-tight";
 import "./styles.css";
 import { Layout } from "./components/Layout";
 import { Home } from "./pages/Home";

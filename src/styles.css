@@ -45,15 +45,15 @@
 .product-copy h1 {
   margin-left: -0.04em;
   font-size: min(9.6vw, 10rem);
-  letter-spacing: -0.065em;
-  line-height: 1.12;
+  letter-spacing: -0.044em;
+  line-height: 1.055;
 }
 .product-tagline {
   margin-block: 1.7rem 0.75rem;
-  font-weight: 500;
+  font-weight: 400;
   font-size: clamp(1.3rem, 1.85vw, 1.85rem);
   line-height: 1.4;
-  letter-spacing: -0.041em;
+  letter-spacing: -0.02em;
 }
 .product-copy .lede { max-width: min(92%, 36ch); }
 .hero-actions {
@@ -126,13 +126,13 @@
 .display, .title-card, .prose-legal h2, .prose-legal h3, .plan-grid h3 {
   font-family: var(--headline);
   font-weight: var(--headline-weight);
-  letter-spacing: -0.055em;
+  letter-spacing: -0.035em;
   line-height: 1.15;
   text-wrap: balance;
 }
 .title-page { font-size: clamp(3rem, 7.25vw, 7.5rem); line-height: 1.14; }
 .title-section { font-size: clamp(2.8rem, 5.1vw, 5.3rem); }
-.title-card { font-size: clamp(1.55rem, 2.12vw, 2.2rem); line-height: 1.15; }
+.title-card { font-weight: 400; font-size: clamp(1.55rem, 2.12vw, 2.2rem); line-height: 1.15; }
 .lede { font-size: clamp(1rem, 1.32vw, 1.33rem); line-height: 1.61; }
 .stage {
   overflow: hidden;
@@ -196,7 +196,7 @@
   .product-copy h1 { font-size: min(19vw, 7.4rem); }
   .product-tagline { margin-top: 1.3rem; }
   .product-copy .lede { max-width: 40ch; }
-  .product-art { width: min(103%, 530px); margin: 1.4rem auto 0; }
+  .product-art { width: min(100%, 530px); margin: 1.4rem auto 0; }
   .product-art .spark-a { top: 6%; }
   .product-art .spark-b { right: 14%; }
   .product-art .spark-c { right: 8%; }
