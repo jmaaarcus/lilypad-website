@@ -1,51 +1,29 @@
 import { Link } from "react-router";
-import { Faq, type FaqItem } from "../components/Faq";
-
-const SUPPORT_FAQ: FaqItem[] = [
-  {
-    q: "Where are my notebooks saved?",
-    a: "Lilypad saves edits on your device and syncs them through your private iCloud database when you reconnect. Use the same Lilypad and iCloud accounts on each device. Test builds and public releases may use separate iCloud environments.",
-  },
-  {
-    q: "How do I install and update Lilypad on Mac?",
-    a: "On an Apple silicon Mac running macOS 15 or later, open Lilypad.dmg and drag Lilypad onto Applications. Wait for the copy to finish, eject the disk image, then open Lilypad from Applications. Lilypad checks for updates automatically. You can also choose Lilypad → Check for Updates… from the menu bar.",
-  },
-  {
-    q: "Can I move a notebook to another Apple ID?",
-    a: "Notebooks stay separate between Apple IDs. Export the notebook as a Lilypad Notebook (.llpd) file from the first account, then sign in to the other account and import it.",
-  },
-  {
-    q: "Do I need to cancel Pro?",
-    a: "A VietQR pass ends without another payment. If you subscribed through the App Store, open iPad Settings, tap your name and choose Subscriptions → Lilypad Pro. You can cancel there. Deleting the app or your Lilypad account won’t cancel an Apple subscription.",
-  },
-  {
-    q: "I paid but Pro is missing. What should I do?",
-    a: "Check that you signed in with the same Lilypad account. Open Settings → Plan → Restore Purchases. If your bank shows a completed VietQR transfer, do not pay again. Email us the order reference, amount and payment time. Never send passwords, one-time codes or full bank details.",
-  },
-  {
-    q: "Where can I request a refund?",
-    a: (
-      <>
-        For App Store purchases, use <a href="https://reportaproblem.apple.com/" className="text-accent underline underline-offset-4">Apple’s refund portal</a>. For a Mac VietQR payment, use the email in the footer and include your order reference.
-      </>
-    ),
-  },
-  {
-    q: "How do I delete my account and notebooks?",
-    a: (
-      <>
-        In Lilypad, go to Settings → Account → Delete Account. Export your notebooks first. Deletion removes the account and can erase local and synced notebooks. It does not cancel App Store subscriptions or remove all payment records. The full details are in the{" "}
-        <Link to="/privacy" className="text-accent underline underline-offset-4">Privacy Policy</Link>.
-      </>
-    ),
-  },
-];
+import { MAC_VERSION } from "../content/site";
 
 export function Support() {
   return (
     <section className="page split py-12 md:py-20" aria-labelledby="support-title">
-      <h1 id="support-title" className="display title-section">Lilypad FAQ</h1>
-      <Faq items={SUPPORT_FAQ} />
+      <h1 id="support-title" className="display title-section">Lilypad support</h1>
+      <article className="prose-legal min-w-0">
+        <h2>Install and update</h2>
+        <p>Lilypad {MAC_VERSION} for Mac requires Apple silicon and macOS 15 or later. Open Lilypad.dmg, drag Lilypad to Applications, then eject the disk image. To update, choose Lilypad → Check for Updates.</p>
+        <p>Testing on an iPad? Follow the <Link to="/installation-beta">TestFlight guide</Link>.</p>
+
+        <h2>Sync or move a notebook</h2>
+        <p>Sign in to the same Lilypad and iCloud accounts on each device. Edits sync through your private iCloud database when you reconnect. Test builds and public releases may use separate iCloud environments.</p>
+        <p>To switch Apple Accounts, export a Lilypad Notebook (.llpd) file, sign in to the other account, then import it.</p>
+
+        <h2>Restore Pro</h2>
+        <p>Sign in with the account you used to pay and open Settings → Plan → Restore Purchases. If your bank confirmed a VietQR payment, don’t pay again. Send the order reference, amount, and payment time to the email below. Never include passwords, one-time codes, or full bank details.</p>
+
+        <h2>Subscriptions and refunds</h2>
+        <p>VietQR passes expire automatically. To cancel an Apple subscription, open iPad Settings, tap your name, then choose Subscriptions → Lilypad Pro. Deleting the app or your account won’t cancel it.</p>
+        <p>For App Store refunds, use <a href="https://reportaproblem.apple.com/">Apple’s refund portal</a>. For a Mac payment, include your order reference in your refund request.</p>
+
+        <h2>Delete your account</h2>
+        <p>Export any notebooks you want to keep first. Then choose Settings → Account → Delete Account. This can erase local and synced notebooks. The <Link to="/privacy">Privacy Policy</Link> explains which records may remain.</p>
+      </article>
     </section>
   );
 }

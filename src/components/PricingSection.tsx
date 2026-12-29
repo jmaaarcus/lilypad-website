@@ -1,9 +1,7 @@
-import { Check, Question, Tag, X } from "@phosphor-icons/react";
+import { Check, Tag, X } from "@phosphor-icons/react";
 import { motion, useReducedMotion } from "motion/react";
 import { useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { Link } from "react-router";
-import { MAC_VERSION } from "../content/site";
-import { Faq, type FaqItem } from "./Faq";
 import { Reveal } from "./Reveal";
 import { Section } from "./Section";
 import {
@@ -42,14 +40,6 @@ export function PricingSection() {
         </div>
 
         <FreeVsPro />
-    </Section>
-  );
-}
-
-export function PricingFaqSection() {
-  return (
-    <Section id="good-to-know" icon={Question} eyebrow="Questions" title="Before you choose." lead="What a Pro pass covers and what happens when it ends.">
-      <div className="mt-10 md:mt-12"><Faq items={PRICING_FAQ} /></div>
     </Section>
   );
 }
@@ -181,34 +171,3 @@ function FreeVsPro() {
     </Reveal>
   );
 }
-
-const PRICING_FAQ: FaqItem[] = [
-  {
-    q: "How do I buy Pro on Mac?",
-    a: "Open Settings, choose Plan, then pick a pass. Click Pay with VietQR and scan the code in your banking app. Check the amount and transfer details before you confirm. Once the transfer is verified, Pro appears in your account.",
-  },
-  {
-    q: "Do I need to buy Pro twice?",
-    a: "One active plan covers compatible devices signed in to the same Lilypad account. If Pro is missing, choose Restore Purchases under Settings → Plan. If you’ve already paid, contact support before making another payment.",
-  },
-  {
-    q: "Will I be charged again?",
-    a: "A VietQR pass ends on the date shown in Settings. Buy another only when you want to. An App Store subscription purchased on iPad renews through Apple unless you cancel it in Apple’s subscription settings. Opening Lilypad on another device doesn’t change your billing.",
-  },
-  {
-    q: "What happens to my work when Pro ends?",
-    a: "You can still read and export your notebooks. The Free limits apply again, so you can edit the first 20 pages of each notebook. Your other pages stay in place.",
-  },
-  {
-    q: "Which Macs can run Lilypad?",
-    a: `Lilypad ${MAC_VERSION} runs on Apple silicon Macs with macOS 15 or later. Sign in with Apple to open your library.`,
-  },
-  {
-    q: "Is Lilypad available on iPad?",
-    a: (
-      <>
-        The iPad app is awaiting App Store release. Planned US subscription prices are {PERIODS[0].price} per month, {PERIODS[1].price} per quarter and {PERIODS[2].price} per year. Apple will show your local price before purchase. Test purchases don’t carry over to the public Mac app.
-      </>
-    ),
-  },
-];

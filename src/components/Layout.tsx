@@ -16,7 +16,7 @@ export function Layout() {
       return;
     }
 
-    const targetId = hash.slice(1);
+    const targetId = hash === "#good-to-know" ? "pricing" : hash.slice(1);
     const frame = window.requestAnimationFrame(() => {
       document.getElementById(targetId)?.scrollIntoView({ block: "start" });
     });

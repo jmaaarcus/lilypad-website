@@ -2,7 +2,7 @@ import { BookOpenText, Cloud, Columns, Leaf, DownloadSimple, EyeSlash, ShieldChe
 import { motion, useInView, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { Component, Suspense, lazy, useRef, useState, type ReactNode } from "react";
 import { Device } from "../components/Device";
-import { PricingFaqSection, PricingSection } from "../components/PricingSection";
+import { PricingSection } from "../components/PricingSection";
 import { Reveal } from "../components/Reveal";
 import { Section } from "../components/Section";
 import { SHOTS, type Shot } from "../content/screenshots";
@@ -18,7 +18,6 @@ export function Home() {
       {SHOWCASES.map((showcase, index) => <Showcase key={showcase.id} {...showcase} flip={index % 2 === 1} />)}
       <Privacy />
       <PricingSection />
-      <PricingFaqSection />
     </>
   );
 }
