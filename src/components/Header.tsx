@@ -8,7 +8,7 @@ export function Header() {
   return (
     <div className="product-top">
       <header className="site-header wrap flex items-center justify-between">
-        <a className="brand flex items-center" href="/#du-an/lilypad" aria-label="jmaaarcus, back to portfolio">
+        <a className="brand flex items-center" href="/#projects/lilypad" aria-label="jmaaarcus, back to portfolio">
           <img src={asset("brand/portfolio.svg")} width={39} height={39} alt="" />
           jmaaarcus
         </a>
@@ -20,9 +20,9 @@ export function Header() {
           )}
           <Link className="navlink" to="/#pricing" aria-current={home && hash === "#pricing" ? "location" : undefined}>Pricing</Link>
           <Link className="navlink" to="/support" aria-current={pathname.startsWith("/support") ? "page" : undefined}>Support</Link>
-          <a href={MAC_DOWNLOAD_URL} className="outline-link hidden items-center md:inline-flex">
+          {!home && <a href={MAC_DOWNLOAD_URL} className="outline-link hidden items-center md:inline-flex">
             Download for Mac <ArrowUpRight size={19} weight="bold" aria-hidden="true" />
-          </a>
+          </a>}
         </nav>
       </header>
     </div>

@@ -6,7 +6,7 @@ export function AppStoreButton({ className = "" }: { className?: string }) {
   const style = `pill h-12 px-3 text-sm ${className}`;
   if (!APP_STORE_URL) {
     return (
-      <Link to="/installation-beta" className={style} hrefLang="vi">
+      <Link to="/installation-beta" className={style} hrefLang="en-US">
         <AppleLogo size={18} weight="fill" aria-hidden="true" />
         iPad beta guide
       </Link>

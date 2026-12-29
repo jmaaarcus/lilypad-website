@@ -78,28 +78,14 @@
 .product-art .spark-a { top: 8%; left: 4%; }
 .product-art .spark-b { top: 0; right: 11%; }
 .product-art .spark-c { top: 15%; right: 7%; }
-.product-facts {
-  padding-block: clamp(1.6rem, 3vw, 3.2rem);
-  gap: var(--gap);
-  border-top: 1px solid var(--line);
-}
-.product-facts dt {
-  font: var(--headline-weight) clamp(1.7rem, 2.75vw, 3rem)/1.2 var(--headline);
-  letter-spacing: -0.015em;
-}
-.product-facts dd { margin-top: 0.35rem; font-size: clamp(0.88rem, 1.16vw, 1.14rem); }
 .product-links {
-  border-top: 1px solid var(--line);
-  padding-block: 2rem;
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  font-weight: 500;
-  gap: 1rem;
+  gap: 1.6rem;
+  border-top: 1px solid var(--line);
+  padding-block: 1rem;
+  font-size: 0.95rem;
 }
-.product-links > a { font: var(--headline-weight) 1.6rem/1 var(--headline); }
-.product-links > a span { font: inherit; }
 
 .product-section {
   padding-block: clamp(3.3rem, 6.4vw, 7rem);
@@ -173,17 +159,6 @@
   background: var(--ink);
   color: var(--paper);
 }
-.support-heading {
-  display: grid;
-  grid-template-columns: 1.1fr 0.9fr;
-  align-items: center;
-  gap: 2rem;
-  background: var(--yellow);
-  border-radius: var(--card-radius);
-  padding: clamp(1.6rem, 5vw, 5rem);
-}
-.support-heading > :last-child { justify-self: center; }
-.support-heading .title-page { max-width: 12ch; }
 .split { display: grid; gap: 2.5rem; }
 @media (min-width: 1024px) { .split { grid-template-columns: 0.8fr 1.2fr; gap: 4rem; } }
 @media (max-width: 960px) {
@@ -192,7 +167,7 @@
   .hero-actions .pill { font-size: 0.92rem; padding: 0.95em 1.25em; gap: 0.72em; }
 }
 @media (max-width: 767px) {
-  .product-hero { display: block; padding-block: 1.5rem 1rem; min-height: auto; }
+  .product-hero { display: block; padding-block: 1.5rem 2.2rem; min-height: auto; }
   .product-copy h1 { font-size: min(19vw, 7.4rem); }
   .product-tagline { margin-top: 1.3rem; }
   .product-copy .lede { max-width: 40ch; }
@@ -200,15 +175,12 @@
   .product-art .spark-a { top: 6%; }
   .product-art .spark-b { right: 14%; }
   .product-art .spark-c { right: 8%; }
-  .product-links > div { gap: 1rem; font-size: 0.9rem; }
-  .section-heading, .feature-details, .privacy-details, .support-heading {
+  .section-heading, .feature-details, .privacy-details {
     grid-template-columns: 1fr;
     gap: 1.2rem;
   }
   .eyebrow { margin-bottom: 0; }
-  .support-heading > :last-child { justify-self: start; }
   .feature-note { padding-right: 0; }
-  .product-facts dd { font-size: 0.83rem; }
 }
 @media (max-width: 370px) {
   .product-top .site-nav { gap: 0.6rem; }

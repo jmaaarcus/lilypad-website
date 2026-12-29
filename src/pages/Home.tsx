@@ -6,7 +6,7 @@ import { PricingFaqSection, PricingSection } from "../components/PricingSection"
 import { Reveal } from "../components/Reveal";
 import { Section } from "../components/Section";
 import { SHOTS, type Shot } from "../content/screenshots";
-import { MAC_DOWNLOAD_URL, MAC_VERSION } from "../content/site";
+import { MAC_DOWNLOAD_URL } from "../content/site";
 
 const HeroScene = lazy(() => import("../components/HeroScene"));
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -23,7 +23,7 @@ export function Home() {
   );
 }
 
-/* Hero: left-aligned message, the native Mac window, then the plain facts. */
+/* Hero with the native Mac window and animated pencil. */
 
 function canUseWebGL() {
   if (typeof window === "undefined" || !window.matchMedia("(min-width: 768px)").matches) return false;
@@ -47,13 +47,6 @@ class SceneBoundary extends Component<{ children: ReactNode; onError: () => void
   }
 }
 
-const FACTS = [
-  { value: "Free", label: "3 notebooks and 1 whiteboard" },
-  { value: "Pro", label: "Unlimited editable pages" },
-  { value: `Mac ${MAC_VERSION}`, label: "Apple silicon, macOS 15 or later" },
-  { value: "iPad", label: "Coming to the App Store" },
-];
-
 function Hero() {
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion() ?? false;
@@ -75,8 +68,8 @@ function Hero() {
         <div className="product-hero">
           <motion.div variants={item} className="product-copy">
             <h1 id="home-title" className="display">Lilypad.</h1>
-            <p className="product-tagline">Draw what you learn.</p>
-            <p className="lede">Draw the whole leaf. Label a single cell. Work through the chemistry inside it, all in one notebook for Mac.</p>
+            <p className="product-tagline">Missed a beat? Run it back.</p>
+            <p className="lede">You’re halfway through sketching a leaf when the professor drops a hint for the exam. Record with Pro as you write, then click that leaf to hear the hint again.</p>
             <div className="hero-actions">
               <a href={MAC_DOWNLOAD_URL} className="pill">
                 Download for Mac <DownloadSimple size={21} weight="bold" aria-hidden="true" />
@@ -104,14 +97,6 @@ function Hero() {
             )}
           </motion.div>
         </div>
-        <motion.dl variants={item} className="product-facts grid grid-cols-2 md:grid-cols-4">
-          {FACTS.map(({ value, label }) => (
-            <div key={value}>
-              <dt>{value}</dt>
-              <dd>{label}</dd>
-            </div>
-          ))}
-        </motion.dl>
       </motion.div>
     </section>
   );
@@ -136,8 +121,8 @@ const SHOWCASES: ShowcaseData[] = [
     id: "features",
     icon: BookOpenText,
     eyebrow: "Notebooks and PDFs",
-    title: "From leaf to cell.",
-    lead: "Follow a vein into the leaf, then jump to the cells that capture light. The outline keeps each drawing a click away.",
+    title: "Zoom in on the good stuff.",
+    lead: "That tiny vein in the corner of your textbook? Give it a whole page. Your outline takes you straight back to the big picture.",
     shot: SHOTS.outline,
     tiles: [
       { title: "Space in the margins", body: "Widen the margins of a PDF page to fit your notes, or insert a blank page for a full-size drawing." },
@@ -149,8 +134,8 @@ const SHOWCASES: ShowcaseData[] = [
     id: "split-audio",
     icon: Columns,
     eyebrow: "Split View and audio",
-    title: "Spot the difference.",
-    lead: "What changes when a pore closes? Put two sketches side by side and follow the movement of water in each.",
+    title: "Hold up. What changed?",
+    lead: "Pull up both sketches side by side. See how the pore closes as water leaves the guard cells? Now run back what your professor said about it.",
     shot: SHOTS.split,
     tiles: [
       { title: "Side by side", body: "Open your field notes next to a reference book and draw what you see." },
@@ -162,8 +147,8 @@ const SHOWCASES: ShowcaseData[] = [
     id: "stem-tools",
     icon: Leaf,
     eyebrow: "Drawing tools",
-    title: "Follow the energy.",
-    lead: "See where light drives the flow of electrons, then follow carbon through the Calvin cycle. Choose a page to explore.",
+    title: "Follow that electron.",
+    lead: "Photosynthesis gets real busy, real quick. Flip through the notebook to trace the light reactions, then see where the carbon goes.",
     studies: [
       { title: "Chloroplast", image: SHOTS.chloroplast },
       { title: "Light reactions", image: SHOTS.transport },
@@ -231,7 +216,7 @@ const PRIVACY = [
 
 function Privacy() {
   return (
-    <Section id="privacy" icon={ShieldCheck} eyebrow="Privacy" title="Your notebook is personal." lead="Search your notes on your Mac. Sync them through your private iCloud account.">
+    <Section id="privacy" icon={ShieldCheck} eyebrow="Privacy" title="Your notes are your business." lead="Search your notes on your Mac. Sync them through your private iCloud account.">
       <ul className="privacy-details">
         {PRIVACY.map(({ icon: Icon, title, body }, index) => (
           <li key={title}>

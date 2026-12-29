@@ -1,8 +1,5 @@
-import { ArrowUpRight } from "@phosphor-icons/react";
 import { Link } from "react-router";
 import { Faq, type FaqItem } from "../components/Faq";
-import { Reveal } from "../components/Reveal";
-import { CONTACT_EMAIL } from "../content/site";
 
 const SUPPORT_FAQ: FaqItem[] = [
   {
@@ -29,7 +26,7 @@ const SUPPORT_FAQ: FaqItem[] = [
     q: "Where can I request a refund?",
     a: (
       <>
-        For App Store purchases, use <a href="https://reportaproblem.apple.com/" className="text-accent underline underline-offset-4">Apple’s refund portal</a>. For a Mac VietQR payment, email <a className="text-accent underline underline-offset-4" href={`mailto:${CONTACT_EMAIL}`}>the developer</a> with your order reference.
+        For App Store purchases, use <a href="https://reportaproblem.apple.com/" className="text-accent underline underline-offset-4">Apple’s refund portal</a>. For a Mac VietQR payment, use the email in the footer and include your order reference.
       </>
     ),
   },
@@ -46,30 +43,9 @@ const SUPPORT_FAQ: FaqItem[] = [
 
 export function Support() {
   return (
-    <div className="relative isolate overflow-hidden">
-      <div className="page pb-[4.5rem] pt-10 md:pb-24">
-        <header className="support-heading">
-          <Reveal>
-            <h1 className="display title-page max-w-[9ch]">How can we help?</h1>
-            <p className="lede mt-6 max-w-[44ch]">
-              Tell us what happened, which version of Lilypad you’re using and what you expected to see. Please leave out private notes and account details.
-            </p>
-          </Reveal>
-          <Reveal delay={0.1}>
-            <a className="pill" href={`mailto:${CONTACT_EMAIL}`}>
-              Email support <ArrowUpRight size={21} weight="bold" aria-hidden="true" />
-            </a>
-          </Reveal>
-        </header>
-
-        <section aria-labelledby="support-faq-title" className="split mt-[4.5rem] md:mt-24">
-          <Reveal>
-            <h2 id="support-faq-title" className="display title-section max-w-[11ch]">Common questions</h2>
-            <p className="lede mt-5 max-w-[36ch]">Find help with installation, notebook sync and Pro payments.</p>
-          </Reveal>
-          <Faq items={SUPPORT_FAQ} />
-        </section>
-      </div>
-    </div>
+    <section className="page split py-12 md:py-20" aria-labelledby="support-title">
+      <h1 id="support-title" className="display title-section">Lilypad FAQ</h1>
+      <Faq items={SUPPORT_FAQ} />
+    </section>
   );
 }

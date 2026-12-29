@@ -2,6 +2,7 @@ import { Check, Question, Tag, X } from "@phosphor-icons/react";
 import { motion, useReducedMotion } from "motion/react";
 import { useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { Link } from "react-router";
+import { MAC_VERSION } from "../content/site";
 import { Faq, type FaqItem } from "./Faq";
 import { Reveal } from "./Reveal";
 import { Section } from "./Section";
@@ -200,22 +201,13 @@ const PRICING_FAQ: FaqItem[] = [
   },
   {
     q: "Which Macs can run Lilypad?",
-    a: "You’ll need an Apple silicon Mac with macOS 15 or later. Sign in with Apple to open your library.",
+    a: `Lilypad ${MAC_VERSION} runs on Apple silicon Macs with macOS 15 or later. Sign in with Apple to open your library.`,
   },
   {
     q: "Is Lilypad available on iPad?",
     a: (
       <>
         The iPad app is awaiting App Store release. Planned US subscription prices are {PERIODS[0].price} per month, {PERIODS[1].price} per quarter and {PERIODS[2].price} per year. Apple will show your local price before purchase. Test purchases don’t carry over to the public Mac app.
-      </>
-    ),
-  },
-  {
-    q: "Where are my notebooks stored?",
-    a: (
-      <>
-        Lilypad saves your work on your device. Compatible versions can sync through your private iCloud database. See the{" "}
-        <Link to="/privacy" className="text-accent underline underline-offset-4">Privacy Policy</Link>.
       </>
     ),
   },
