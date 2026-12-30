@@ -1,11 +1,10 @@
-import { BookOpenText, Cloud, Columns, Leaf, DownloadSimple, EyeSlash, ShieldCheck, ArrowDown, StarFour } from "@phosphor-icons/react";
+import { DownloadSimple, ArrowDown, StarFour } from "@phosphor-icons/react";
 import { motion, useInView, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { Component, Suspense, lazy, useRef, useState, type ReactNode } from "react";
 import { Device } from "../components/Device";
 import { PricingSection } from "../components/PricingSection";
-import { Reveal } from "../components/Reveal";
-import { Section } from "../components/Section";
-import { SHOTS, type Shot } from "../content/screenshots";
+import { NotebookDemos } from "../components/NotebookDemos";
+import { SHOTS } from "../content/screenshots";
 import { MAC_DOWNLOAD_URL } from "../content/site";
 
 const HeroScene = lazy(() => import("../components/HeroScene"));
@@ -15,8 +14,7 @@ export function Home() {
   return (
     <>
       <Hero />
-      {SHOWCASES.map((showcase, index) => <Showcase key={showcase.id} {...showcase} flip={index % 2 === 1} />)}
-      <Privacy />
+      <NotebookDemos />
       <PricingSection />
     </>
   );
@@ -73,8 +71,8 @@ function Hero() {
               <a href={MAC_DOWNLOAD_URL} className="pill">
                 Download for Mac <DownloadSimple size={21} weight="bold" aria-hidden="true" />
               </a>
-              <a href="#pricing" className="navlink inline-flex items-center gap-2">
-                View pricing <ArrowDown size={18} weight="bold" aria-hidden="true" />
+              <a href="#features" className="navlink inline-flex items-center gap-2">
+                Try the pen <ArrowDown size={18} weight="bold" aria-hidden="true" />
               </a>
             </div>
           </motion.div>
@@ -98,135 +96,5 @@ function Hero() {
         </div>
       </motion.div>
     </section>
-  );
-}
-
-/* Showcases: one per feature area, each a stage with the screenshot and three tiles. */
-
-type ShowcaseData = {
-  id: string;
-  icon: typeof BookOpenText;
-  eyebrow: string;
-  title: string;
-  lead: string;
-  tiles: { title: string; body: string }[];
-} & (
-  | { shot: Shot; studies?: never }
-  | { shot?: never; studies: { title: string; image: Shot }[] }
-);
-
-const SHOWCASES: ShowcaseData[] = [
-  {
-    id: "features",
-    icon: BookOpenText,
-    eyebrow: "Notebooks and PDFs",
-    title: "Zoom in on the good stuff.",
-    lead: "That tiny vein in the corner of your textbook? Give it a whole page. Your outline takes you straight back to the big picture.",
-    shot: SHOTS.outline,
-    tiles: [
-      { title: "Space in the margins", body: "Widen the margins of a PDF page to fit your notes, or insert a blank page for a full-size drawing." },
-      { title: "Your own outline", body: "Add headings as you go. For structured PDFs, Lilypad can build an outline from the document." },
-      { title: "Find a passage", body: "Find a term in a PDF with selectable text and step through each match." },
-    ],
-  },
-  {
-    id: "split-audio",
-    icon: Columns,
-    eyebrow: "Split View and audio",
-    title: "Hold up. What changed?",
-    lead: "Pull up both sketches side by side. See how the pore closes as water leaves the guard cells? Now run back what your professor said about it.",
-    shot: SHOTS.split,
-    tiles: [
-      { title: "Side by side", body: "Open your field notes next to a reference book and draw what you see." },
-      { title: "Adjustable split", body: "Drag the divider to give a detailed drawing more room." },
-      { title: "Linked audio", body: "Record as you write. Later, click a linked stroke to hear that moment in the lecture." },
-    ],
-  },
-  {
-    id: "stem-tools",
-    icon: Leaf,
-    eyebrow: "Drawing tools",
-    title: "Follow that electron.",
-    lead: "Photosynthesis gets real busy, real quick. Flip through the notebook to trace the light reactions, then see where the carbon goes.",
-    studies: [
-      { title: "Chloroplast", image: SHOTS.chloroplast },
-      { title: "Light reactions", image: SHOTS.transport },
-      { title: "Calvin cycle", image: SHOTS.calvin },
-    ],
-    tiles: [
-      { title: "Build up the drawing", body: "Sketch the outline first, then add shading and labels in a different ink." },
-      { title: "Give color a job", body: "Use one color for electrons and another for protons so you can trace each path at a glance." },
-      { title: "Make room as you go", body: "Lasso a drawing and move it aside when you need space for one more step." },
-    ],
-  },
-];
-
-function Showcase({ id, icon, eyebrow, title, lead, shot, studies, tiles, flip }: ShowcaseData & { flip: boolean }) {
-  const [selected, setSelected] = useState(0);
-  const stage = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: stage, offset: ["start end", "center center"] });
-  const rotateX = useTransform(scrollYProgress, [0, 1], [reduce ? 0 : 22, 0]);
-  const rotateY = useTransform(scrollYProgress, [0, 1], [reduce ? 0 : flip ? 10 : -10, 0]);
-  const scale = useTransform(scrollYProgress, [0, 1], [reduce ? 1 : 0.9, 1]);
-
-  return (
-    <Section id={id} icon={icon} eyebrow={eyebrow} title={title} lead={lead}>
-      {studies && (
-        <div role="group" aria-label="Photosynthesis notebook pages" className="mt-8 flex flex-wrap justify-center gap-2 sm:gap-3">
-          {studies.map(({ title: label, image }, index) => (
-            <button key={image.file} type="button" onClick={() => setSelected(index)}
-              aria-pressed={index === selected} aria-controls="study-page"
-              className={`rounded-full border px-4 py-2.5 text-sm font-medium transition-colors sm:px-6 sm:text-base ${index === selected ? "border-ink bg-ink text-white" : "border-ink text-ink hover:bg-yellow-100"}`}>
-              {label}
-            </button>
-          ))}
-        </div>
-      )}
-      <div ref={stage} className="stage mt-10 p-[5%] [perspective:1800px] md:mt-12 md:px-[8%]">
-        <motion.div style={{ rotateX, rotateY, scale }} className="origin-bottom">
-          {studies ? (
-            <div id="study-page" aria-live="polite" aria-atomic="true">
-              <span className="sr-only">{studies[selected].title}</span>
-              <Device shot={studies[selected].image} />
-            </div>
-          ) : <Device shot={shot} />}
-        </motion.div>
-      </div>
-      <div className="feature-details">
-        {tiles.map((tile, index) => (
-          <Reveal key={tile.title} delay={index * 0.06} className="feature-note">
-            <h3 className="title-card">{tile.title}</h3>
-            <p className="mt-2 leading-relaxed text-ink-2">{tile.body}</p>
-          </Reveal>
-        ))}
-      </div>
-    </Section>
-  );
-}
-
-/* Privacy: three facts from the Privacy Policy. */
-
-const PRIVACY = [
-  { icon: Cloud, title: "Private iCloud sync", body: "Sign in to the same Lilypad and iCloud accounts to sync notebooks across compatible devices." },
-  { icon: ShieldCheck, title: "On-device search", body: "Your Mac searches PDF text and builds outlines on the device." },
-  { icon: EyeSlash, title: "No ad tracking", body: "We never sell your account or payment information or use it to target ads." },
-];
-
-function Privacy() {
-  return (
-    <Section id="privacy" icon={ShieldCheck} eyebrow="Privacy" title="Your notes are your business." lead="Search your notes on your Mac. Sync them through your private iCloud account.">
-      <ul className="privacy-details">
-        {PRIVACY.map(({ icon: Icon, title, body }, index) => (
-          <li key={title}>
-            <Reveal delay={index * 0.06} className="tile h-full">
-              <span className="tile-icon"><Icon size={20} weight="duotone" aria-hidden="true" /></span>
-              <h3 className="title-card mt-5">{title}</h3>
-              <p className="mt-2 leading-relaxed text-ink-2">{body}</p>
-            </Reveal>
-          </li>
-        ))}
-      </ul>
-    </Section>
   );
 }

@@ -1,7 +1,7 @@
-import { Check, Tag, X } from "@phosphor-icons/react";
+import { CaretDown, Check, Tag, X } from "@phosphor-icons/react";
 import { motion, useReducedMotion } from "motion/react";
 import { useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import { Reveal } from "./Reveal";
 import { Section } from "./Section";
 import {
@@ -20,7 +20,7 @@ export function PricingSection() {
 
   return (
     <Section id="pricing" icon={Tag} eyebrow="Pricing" title="Start with three free notebooks." lead="Use Free for as long as you like. Choose a Pro pass for one month, three months or a year.">
-        <div className="mt-10 flex md:mt-12">
+        <div className="mt-6 flex">
           <BillingToggle value={period} onChange={setPeriod} />
         </div>
 
@@ -94,7 +94,7 @@ function PlanCard({ id, name, mac, duration, features }: {
       className="grid min-w-0 rounded-card p-5 sm:p-7 lg:p-8"
     >
       <h3 id={`${id}-plan-title`} className="text-2xl font-semibold tracking-tight">{name}</h3>
-      <dl className="my-5 grid gap-3" aria-live="polite" aria-atomic="true">
+      <dl className="my-3 grid gap-2" aria-live="polite" aria-atomic="true">
         {prices.map(([platform, price]) => (
           <div key={platform} className="flex items-baseline justify-between gap-2">
             <dt className="shrink-0 text-sm text-ink-2">{platform}</dt>
@@ -113,12 +113,12 @@ function PlanCard({ id, name, mac, duration, features }: {
           </div>
         ))}
       </dl>
-      <h4 className="border-t border-line pt-5 text-sm font-semibold">
+      <h4 className="border-t border-line pt-3 text-sm font-semibold">
         {id === "free" ? "Included with Free" : "Everything in Free, plus"}
       </h4>
-      <ul className="grid content-start gap-3 pt-4">
+      <ul className="grid content-start gap-2 pt-3">
         {features.map(feature => (
-          <li key={feature} className="flex items-start gap-3 text-[0.95rem] leading-relaxed text-ink-2">
+          <li key={feature} className="flex items-start gap-2 text-[0.93rem] leading-normal text-ink-2">
             <span className="check mt-0.5"><Check size={12} weight="bold" aria-hidden="true" /></span>
             {feature}
           </li>
@@ -135,9 +135,13 @@ function Mark({ value, label }: { value: boolean | string; label: string }) {
 }
 
 function FreeVsPro() {
+  const { hash } = useLocation();
   return (
-    <div id="compare" className="mt-12">
-      <h3 className="title-card">Compare Free and Pro on Mac</h3>
+    <details id="compare" className="mt-7" open={hash === "#compare"}>
+      <summary className="flex cursor-pointer items-center justify-between gap-3 border-t border-line pt-5">
+        <h3 className="title-card">Compare Free and Pro on Mac</h3>
+        <CaretDown size={22} weight="bold" aria-hidden />
+      </summary>
       <div className="plan-comparison mt-4">
         {FREE_VS_PRO.map((group) => (
           <table key={group.title} aria-label={group.title}>
@@ -160,6 +164,6 @@ function FreeVsPro() {
           </table>
         ))}
       </div>
-    </div>
+    </details>
   );
 }
