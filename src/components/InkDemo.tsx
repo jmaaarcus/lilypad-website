@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { MacIcon, type SymbolName } from "./MacIcon";
 import { Customize, DocumentMenu, InkMenu, isInk, items, palette, type Ink, type InkSettings, type Item, type Menu } from "./MacMenus";
 import { notebookTitle, pages } from "./Photosynthesis";
@@ -7,6 +7,21 @@ import "./ink-demo.css";
 const scale = 2;
 type Point = { x: number; y: number; width: number };
 type Stroke = InkSettings & { page: number; tool: Ink; points: Point[] };
+
+// Keep the Mac paper pattern in page units, under both the original ink and edits.
+function DottedPaper({ width, height }: { width: number; height: number }) {
+  const id = useId();
+  return (
+    <svg className="mac-paper-dots" viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
+      <defs>
+        <pattern id={id} patternUnits="userSpaceOnUse" x="14" y="14" width="28" height="28">
+          <circle cx="14" cy="14" r="1.3" fill="black" fillOpacity=".25" />
+        </pattern>
+      </defs>
+      <rect x="14" y="14" width={width - 14} height={height - 14} fill={`url(#${id})`} />
+    </svg>
+  );
+}
 
 function paint(ctx: CanvasRenderingContext2D, stroke: Stroke, a: Point, b: Point) {
   const { tool, type } = stroke;
@@ -298,6 +313,7 @@ export function InkDemo() {
             onTouchCancel={() => { touchPan.current = null; }}>
             {pages.map((page, index) => <div key={page.title} className="mac-sheet"
               style={{ aspectRatio: page.width + "/" + page.height, width: `calc(var(--paper-width) * ${page.width / 1123})` }}>
+              <DottedPaper width={page.width} height={page.height} />
               <img alt="" ref={el => { sources.current[index] = el; }} src={page.src}
                 loading={index === 0 ? "eager" : "lazy"} width={page.width} height={page.height} draggable={false}/>
               <canvas ref={el => { layers.current[index] = el; }} width="1" height="1" data-tool={tool}

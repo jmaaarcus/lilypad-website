@@ -1,9 +1,8 @@
-import { ArrowLeft, ArrowRight, ArrowUpRight, Leaf, ShieldCheck, Waveform } from "@phosphor-icons/react";
+import { ArrowLeft, ArrowRight, Leaf, ShieldCheck, Waveform } from "@phosphor-icons/react";
 import { motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
 import { Link } from "react-router";
-import { SHOTS, type Shot } from "../content/screenshots";
-import { asset } from "../content/site";
+import { SHOTS } from "../content/screenshots";
 import { Device } from "./Device";
 import { InkDemo } from "./InkDemo";
 import { Reveal } from "./Reveal";
@@ -122,14 +121,6 @@ function Flipbook() {
   );
 }
 
-function AppShot({ shot, label }: { shot: Shot; label: string }) {
-  return (
-    <a className="navlink sample-link" href={asset(`screenshots/${shot.file}`)}>
-      {label} <ArrowUpRight size={17} weight="bold" aria-hidden />
-    </a>
-  );
-}
-
 export function NotebookDemos() {
   return (
     <>
@@ -141,8 +132,6 @@ export function NotebookDemos() {
           <h2 id="split-audio-title" className="display title-section">What did that arrow mean?</h2>
           <p className="lede">Past me drew three arrows and called it a day. Good thing I hit record.</p>
           <p className="supporting">Tap a sketch to jump to that line in the sample lecture. In Lilypad, tap a stroke you wrote while recording to hear your professor say it again.</p>
-          <AppShot shot={SHOTS.split} label="See the open stoma on Mac" />
-          <AppShot shot={SHOTS.closed} label="See the closed stoma on Mac" />
         </Reveal>
         <Reveal className="sample-entrance" delay={0.08}><LectureDemo /></Reveal>
       </section>
@@ -153,7 +142,6 @@ export function NotebookDemos() {
           <h2 id="stem-tools-title" className="display title-section">Follow that electron.</h2>
           <p className="lede">I thought photosynthesis was one equation. Three pages and a small crisis later, here we are.</p>
           <p className="supporting">Flip through my notes. I gave electrons and protons different colors, then used the lasso to scoot the drawing over when I ran out of room.</p>
-          <AppShot shot={SHOTS.outline} label="See inside the leaf on Mac" />
           <a className="navlink sample-link" href="#pricing">View pricing <ArrowRight size={17} weight="bold" aria-hidden /></a>
         </Reveal>
         <Reveal className="sample-entrance" delay={0.08}><Flipbook /></Reveal>
