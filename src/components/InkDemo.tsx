@@ -20,7 +20,7 @@ function LeafSlide() {
         <path fill="#b6df81" d="M0 0 Q60 -151 320 0 Q177 -14 0 0Z"/>
         {[-1, 1].map(side => (
           <g key={side} transform={`scale(1 ${side})`} fill="none">
-            {[41, 62, 71, 71, 62, 47, 30, 11].map((h, i) => {
+            {[41, 60, 68, 65, 56, 43, 26, 7].map((h, i) => {
               const x = i * 36 + 6;
               return (
                 <g key={x} transform={`translate(${x} 0)`}>
@@ -42,7 +42,7 @@ function Answer() {
   return (
     <g className="ink-answer" fill="none" stroke="#234acf" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round">
       <path pathLength="1" d="M170 196 C128 232 181 228 256 172 S357 99 324 102 Q269 115 162 198"/>
-      <path pathLength="1" d="M344 247 Q303 250 281 185 m-4 24 4-25 17 15"/>
+      <path pathLength="1" d="M344 247 Q301 232 282 162 m-5 22 5-22 17 15"/>
       {/* A hand-lettered label with the same line weight as the pen. */}
       <path pathLength="1" transform="translate(353 249) rotate(-7)" d="M0 1l3-17 -1 8 q12-18 9 4 q12-22 9 2 q1 7 9-2 l3-10 -2 12 q2 7 10-1 m-6-19 .1-1 M53-12 c-5-11-19 8-11 12 q7 1 11-15 l4-14 -5 26 q0 8 9-1 l2-10 -1 10 q6-15 11-10 m6-2 -3 16 6-2 m-1-21 .1-1 M85-1l6-26 -5 23 C102-30 107 3 86 0"/>
     </g>
@@ -92,7 +92,7 @@ export function InkDemo() {
           const Icon = i === 2 ? Highlighter : PenNib;
           return <button type="button" key={ink.name} title={ink.name} aria-label={ink.name}
             aria-pressed={tool === ink} onClick={() => choose(ink)}>
-            <Icon size={22} color={ink.color} weight="fill" aria-hidden />
+            <Icon size={22} color={i === 2 ? "#aa7300" : ink.color} weight="fill" aria-hidden />
           </button>;
         })}
         <span className="tool-rule" />

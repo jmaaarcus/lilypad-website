@@ -1,46 +1,52 @@
-import { CaretDown, Check, Tag, X } from "@phosphor-icons/react";
-import { motion, useReducedMotion } from "motion/react";
-import { useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
-import { Link, useLocation } from "react-router";
-import { Reveal } from "./Reveal";
-import { Section } from "./Section";
-import {
-  FREE_FEATURES,
-  FREE_VS_PRO,
-  PERIODS,
-  PRO_FEATURES,
-  type PeriodId,
-} from "../content/pricing";
+import { Check, Tag, X } from "@phosphor-icons/react";
+import { motion } from "motion/react";
+import { useRef, useState, type KeyboardEvent } from "react";
+import { Link } from "react-router";
+import { FREE_VS_PRO, PERIODS, type PeriodId } from "../content/pricing";
 
 export function PricingSection() {
   const [period, setPeriod] = useState<PeriodId>("yearly");
-
   const selected = PERIODS.find(item => item.id === period)!;
-  const featureCount = Math.max(FREE_FEATURES.length, PRO_FEATURES.length);
 
   return (
-    <Section id="pricing" icon={Tag} eyebrow="Pricing" title="Start with three free notebooks." lead="Use Free for as long as you like. Choose a Pro pass for one month, three months or a year.">
-        <div className="mt-6 flex">
-          <BillingToggle value={period} onChange={setPeriod} />
+    <section id="pricing" className="page product-section" aria-labelledby="pricing-title">
+      <div className="pricing-heading">
+        <div>
+          <p className="eyebrow"><Tag size={22} weight="bold" aria-hidden /> Pricing</p>
+          <h2 id="pricing-title" className="display title-section">Free or Pro?</h2>
         </div>
-
-        <Reveal className="mt-4">
-          <div className="plan-grid" style={{ "--features": featureCount } as CSSProperties}>
-            <PlanCard id="free" name="Free" mac="0 VND" features={FREE_FEATURES} />
-            <PlanCard id="pro" name="Pro" mac={selected.macPrice}
-                      duration={selected.duration} features={PRO_FEATURES} />
-          </div>
-        </Reveal>
-
-        <div className="mt-5 space-y-2 text-sm leading-relaxed text-ink-2">
-          <p>Pay once with VietQR on Mac. Your pass ends after the period you choose. There’s no automatic renewal.</p>
-          <p>Savings compare Mac passes with the same number of one-month passes.{" "}
-            <Link to="/terms#3-free-plan-lilypad-pro-and-billing" className="text-accent underline underline-offset-4">Billing and refunds</Link>
-          </p>
-        </div>
-
-        <FreeVsPro />
-    </Section>
+        <BillingToggle value={period} onChange={setPeriod} />
+      </div>
+      <div id="compare" className="plan-comparison">
+        <table aria-label="Free and Pro on Mac">
+          <colgroup><col /><col className="free-column" /><col className="pro-column" /></colgroup>
+          <thead>
+            <tr>
+              <th scope="col">Lilypad for Mac</th>
+              <th scope="col" id="free-plan-title">Free <small>0 VND</small></th>
+              <th scope="col" id="pro-plan-title">Pro
+                <small aria-live="polite" aria-atomic="true">
+                  <span>{selected.macPrice}</span> / {selected.duration}
+                </small>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {FREE_VS_PRO.map(row => (
+              <tr key={row.label} className="border-t border-line/70">
+                <th scope="row">{row.label}</th>
+                <td><Mark value={row.free} label="Free" /></td>
+                <td><Mark value={row.pro} label="Pro" /></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-4 text-sm leading-relaxed text-ink-2">
+        Pay once with VietQR. No auto-renewal. Savings are compared with monthly passes.{" "}
+        <Link to="/terms#3-free-plan-lilypad-pro-and-billing" className="text-accent underline underline-offset-4">Billing and refunds</Link>
+      </p>
+    </section>
   );
 }
 
@@ -82,88 +88,8 @@ function BillingToggle({ value, onChange }: { value: PeriodId; onChange: (period
   );
 }
 
-function PlanCard({ id, name, mac, duration, features }: {
-  id: "free" | "pro"; name: string; mac: string; duration?: string; features: readonly string[];
-}) {
-  const reduce = useReducedMotion();
-  const prices = [["Mac", mac]] as const;
-
-  return (
-    <article
-      aria-labelledby={`${id}-plan-title`}
-      className="grid min-w-0 rounded-card p-5 sm:p-7 lg:p-8"
-    >
-      <h3 id={`${id}-plan-title`} className="text-2xl font-semibold tracking-tight">{name}</h3>
-      <dl className="my-3 grid gap-2" aria-live="polite" aria-atomic="true">
-        {prices.map(([platform, price]) => (
-          <div key={platform} className="flex items-baseline justify-between gap-2">
-            <dt className="shrink-0 text-sm text-ink-2">{platform}</dt>
-            <dd className="flex flex-wrap items-baseline justify-end gap-x-1.5 text-right">
-              <motion.span
-                key={price}
-                className="whitespace-nowrap text-lg font-semibold tracking-tight tabular-nums sm:text-xl lg:text-2xl"
-                initial={reduce ? false : { opacity: 0, y: 3 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.18 }}
-              >
-                {price}
-              </motion.span>
-              {duration && <span className="whitespace-nowrap text-sm text-ink-2">/ {duration}</span>}
-            </dd>
-          </div>
-        ))}
-      </dl>
-      <h4 className="border-t border-line pt-3 text-sm font-semibold">
-        {id === "free" ? "Included with Free" : "Everything in Free, plus"}
-      </h4>
-      <ul className="grid content-start gap-2 pt-3">
-        {features.map(feature => (
-          <li key={feature} className="flex items-start gap-2 text-[0.93rem] leading-normal text-ink-2">
-            <span className="check mt-0.5"><Check size={12} weight="bold" aria-hidden="true" /></span>
-            {feature}
-          </li>
-        ))}
-      </ul>
-    </article>
-  );
-}
-
 function Mark({ value, label }: { value: boolean | string; label: string }) {
   if (value === true) return <span className="check"><Check size={12} weight="bold" aria-hidden="true" /><span className="sr-only">{label}: included</span></span>;
   if (value === false) return <span className="inline-flex text-ink-3/70"><X size={15} aria-hidden="true" /><span className="sr-only">{label}: not included</span></span>;
   return <span className="tabular-nums">{value}</span>;
-}
-
-function FreeVsPro() {
-  const { hash } = useLocation();
-  return (
-    <details id="compare" className="mt-7" open={hash === "#compare"}>
-      <summary className="flex cursor-pointer items-center justify-between gap-3 border-t border-line pt-5">
-        <h3 className="title-card">Compare Free and Pro on Mac</h3>
-        <CaretDown size={22} weight="bold" aria-hidden />
-      </summary>
-      <div className="plan-comparison mt-4">
-        {FREE_VS_PRO.map((group) => (
-          <table key={group.title} aria-label={group.title}>
-            <thead>
-              <tr>
-                <th scope="col">{group.title}</th>
-                <th scope="col">Free</th>
-                <th scope="col">Pro</th>
-              </tr>
-            </thead>
-            <tbody>
-              {group.rows.map((row) => (
-                <tr key={row.label} className="border-t border-line/70">
-                  <th scope="row">{row.label}</th>
-                  <td><Mark value={row.free} label={row.label} /></td>
-                  <td><Mark value={row.pro} label={row.label} /></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        ))}
-      </div>
-    </details>
-  );
 }

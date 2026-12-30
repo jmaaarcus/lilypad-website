@@ -34,7 +34,7 @@ function GuardCells({ index }: { index: number }) {
       <text x="58" y="20" textAnchor="middle" fontSize="20" fill="currentColor" fontStyle="italic">{cues[index].symbol}</text>
       <g fill="none" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
         {[-1, 1].map(side => (
-          <g key={side} transform={`translate(${58 + (open ? 7 : 0) * side} 67) scale(${side} 1)`}>
+          <g key={side} transform={`translate(${58 - (open ? 7 : 0) * side} 67) scale(${side} 1)`}>
             <path d={open
               ? "M-4 -21 Q-19 -4 -4 20 C5 40 -37 34 -35 0 C-34 -34 6 -41 -4 -21Z"
               : "M-3 -20 Q-6 0 -2 20 C-1 42 -30 28 -30 0 C-29 -26 -2 -39 -3 -20Z"}

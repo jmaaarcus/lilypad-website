@@ -184,6 +184,7 @@ button {
   letter-spacing: -0.015em;
   white-space: nowrap;
 }
+.back-home .short-label { display: none; }
 .back-home svg { transition: transform 0.25s; }
 .back-home:hover svg { transform: translateX(-3px); }
 .product-copy h1 {
@@ -240,9 +241,11 @@ button {
     min-height: var(--home-header);
     padding-block: 0;
   }
-  .product-copy .lede { min-height: 4lh; }
+  .product-copy .lede { min-height: 5lh; }
 }
 @media (max-width: 960px) {
+  .hero-actions { font-size: 0.92rem; }
+  .hero-actions .pill { font-size: 0.92rem; padding: 0.95em 1.25em; gap: 0.72em; }
   .wrap, .page {
     width: 89%;
   }
@@ -295,9 +298,13 @@ button {
 @media (max-width: 390px) {
   .site-header .site-nav { gap: clamp(0.4rem, 2.3vw, 0.7rem); font-size: 0.75rem; }
 }
+@media (max-width: 370px) {
+  .hero-actions { gap: 0.8rem; font-size: 0.82rem; }
+  .hero-actions .pill { font-size: 0.85rem; padding-inline: 1.1em; }
+}
 @media (max-width: 350px) {
-  .back-home span { font-size: 0; }
-  .back-home span::after { content: "Home"; font-size: 0.8rem; }
+  .back-home .long-label { display: none; }
+  .back-home .short-label { display: inline; }
 }
 @media (prefers-reduced-motion: reduce) {
   :root {
