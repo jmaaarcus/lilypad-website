@@ -1,113 +1,131 @@
-import { Eye, EyeSlash } from "@phosphor-icons/react";
-import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { MacIcon, type SymbolName } from "./MacIcon";
+import { Customize, DocumentMenu, InkMenu, isInk, items, palette, type Ink, type InkSettings, type Item, type Menu } from "./MacMenus";
+import inkSource from "./leaf-ink.webp";
+import "./ink-demo.css";
 
-const tools = [
-  { id: "brush", label: "Brush pen" },
-  { id: "marker", label: "Highlighter" },
-  { id: "eraser", label: "Precision eraser" },
-] as const;
-
-type Tool = typeof tools[number]["id"];
+const title = "Photosynthesis · Plant Biology";
+const pageWidth = 1123, pageHeight = 794, scale = 2;
 type Point = { x: number; y: number; width: number };
-type Stroke = { tool: Tool; points: Point[] };
+type Stroke = InkSettings & { tool: Ink; points: Point[] };
 
-const scale = 3;
-const eraserWidth = 15;
-
-// Only the annotation layer receives destination-out strokes. The original
-// slide and answer stay intact, and new strokes can cross an erased area.
-function paint(ctx: CanvasRenderingContext2D, tool: Tool, from: Point, to: Point) {
-  // Lay the marker under the pen. The complete canvas blends with the slide
-  // once, so adjoining samples never leave darker circles along the line.
+function paint(ctx: CanvasRenderingContext2D, stroke: Stroke, a: Point, b: Point) {
+  const { tool, type } = stroke;
   ctx.globalCompositeOperation = tool === "eraser" ? "destination-out" :
     tool === "marker" ? "destination-over" : "source-over";
-  ctx.strokeStyle = tool === "marker" ? "#ffe96b" : "#234acf";
-  ctx.lineCap = "round";
-  ctx.lineWidth = (from.width + to.width) / 2;
+  ctx.strokeStyle = stroke.color;
+  ctx.lineCap = tool === "marker" && type === "markerSharp" ? "square" : "round";
+  ctx.lineWidth = (a.width + b.width) / 2;
   ctx.beginPath();
-  ctx.moveTo(from.x, from.y);
-  ctx.lineTo(to.x, to.y);
+  ctx.moveTo(a.x, a.y);
+  ctx.lineTo(b.x + (a === b ? .01 : 0), b.y);
   ctx.stroke();
 }
 
-// The leaf and the annotations share page coordinates, even after a resize.
-function LeafSlide() {
-  return (
-    <g aria-hidden="true">
-      <text x="30" y="40" fontSize="18" fontWeight="500">Leaf anatomy</text>
-      <text x="470" y="40" fontSize="16" textAnchor="end">BIO 101</text>
-      <g transform="translate(116 247) rotate(-31)" stroke="#20583e" strokeLinejoin="round" strokeLinecap="round">
-        <path fill="#7cc68a" strokeWidth="2.5" d="M0 0 Q60 -151 320 0 Q74 166 0 0Z"/>
-        <path fill="#b6df81" d="M0 0 Q60 -151 320 0 Q177 -14 0 0Z"/>
-        {[-1, 1].map(side => (
-          <g key={side} transform={`scale(1 ${side})`} fill="none">
-            {[41, 60, 68, 65, 56, 43, 26, 7].map((h, i) => {
-              const x = i * 36 + 6;
-              return (
-                <g key={x} transform={`translate(${x} 0)`}>
-                  <path strokeWidth="1.9" d={`M0 0 Q37 ${h * 0.32} 53 ${h}`}/>
-                  {i < 6 && <path strokeWidth="1.1" opacity=".75"
-                    d={`M17 ${h * 0.2} l5 ${h * 0.33} M30 ${h * 0.41} l28 ${h * 0.06} M42 ${h * 0.67} l0 ${h * 0.21}`} />}
-                </g>
-              );
-            })}
-          </g>
-        ))}
-        <path d="M-47 7 Q4 -9 305 0 Q60 -2 -47 14Z" strokeWidth="2" fill="#f6efaf"/>
-      </g>
-    </g>
-  );
-}
-
-function Answer() {
-  return (
-    <g className="ink-answer" fill="none" stroke="#234acf" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round">
-      <path pathLength="1" d="M170 196 C128 232 181 228 256 172 S357 99 324 102 Q269 115 162 198"/>
-      <path pathLength="1" d="M344 247 Q301 232 282 162 m-5 22 5-22 17 15"/>
-      {/* A hand-lettered label with the same line weight as the pen. */}
-      <path pathLength="1" transform="translate(353 249) rotate(-7)" d="M0 1l3-17 -1 8 q12-18 9 4 q12-22 9 2 q1 7 9-2 l3-10 -2 12 q2 7 10-1 m-6-19 .1-1 M53-12 c-5-11-19 8-11 12 q7 1 11-15 l4-14 -5 26 q0 8 9-1 l2-10 -1 10 q6-15 11-10 m6-2 -3 16 6-2 m-1-21 .1-1 M85-1l6-26 -5 23 C102-30 107 3 86 0"/>
-    </g>
-  );
+function penWidth(stroke: Stroke, sample: globalThis.PointerEvent, distance: number) {
+  const { width, type } = stroke;
+  if (stroke.tool !== "pen") return width;
+  const pressure = sample.pointerType === "pen" ? sample.pressure : Math.max(.18, .85 - distance / 30);
+  switch (type) {
+    case "pen": return width * (.35 + pressure * 1.5);
+    case "fountain": return width * (.55 + pressure);
+    case "fine": return width * .55;
+    case "marker": return width * 1.7;
+    case "pencil": return width * (.35 + .55 * pressure);
+    default: return width;
+  }
 }
 
 export function InkDemo() {
-  const [tool, choose] = useState<Tool>("brush");
-  const [answer, showAnswer] = useState(false);
+  const [tool, choose] = useState<Ink | null>("pen");
+  const [settings, setSettings] = useState<Record<Ink, InkSettings>>({
+    pen: { type: "pen", color: "#204bce", width: 3 },
+    marker: { type: "marker", color: "#ffea59", width: 22 },
+    eraser: { type: "eraser", color: "#000000", width: 28 },
+  });
+  const [order, setOrder] = useState<Item[]>(() => items.filter(id => id !== "bookmarks"));
+  const [sidebar, showSidebar] = useState(true);
+  const [outline, showOutline] = useState(false);
+  const [menu, setMenu] = useState<Menu | null>(null);
+  const [ready, setReady] = useState(false);
+  const holder = useRef<HTMLElement>(null);
+  const thumb = useRef<HTMLCanvasElement>(null);
   const layer = useRef<HTMLCanvasElement>(null);
   const cursor = useRef<HTMLSpanElement>(null);
+  const page = useRef<HTMLImageElement>(null);
   const current = useRef<{ id: number; stroke: Stroke } | null>(null);
   const history = useRef<Stroke[]>([]);
   const [position, setPosition] = useState(0);
 
+  // The demo starts with the transparent ink from page one of the Mac notebook.
+  // All marks, including the original ink, can be erased without touching the grid.
   function context() {
     const ctx = layer.current!.getContext("2d")!;
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
     return ctx;
   }
-
   function restore(next: number) {
-    if (current.current || next < 0 || next > history.current.length) return;
+    if (!page.current || current.current || next < 0 || next > history.current.length) return;
     const ctx = context();
-    ctx.clearRect(0, 0, 500, 316);
-    for (const { tool, points } of history.current.slice(0, next)) {
-      points.forEach((p, i) => paint(ctx, tool, points[i - 1] ?? p, p));
+    ctx.clearRect(0, 0, pageWidth, pageHeight);
+    ctx.globalCompositeOperation = "source-over";
+    ctx.drawImage(page.current, 0, 0, pageWidth, pageHeight);
+    for (const stroke of history.current.slice(0, next)) {
+      stroke.points.forEach((p, i, points) => paint(ctx, stroke, points[i - 1] ?? p, p));
     }
     setPosition(next);
   }
+  useEffect(() => {
+    const image = new Image();
+    image.onload = () => {
+      page.current = image;
+      restore(0);
+      setReady(true);
+    };
+    image.src = inkSource;
+    return () => { image.onload = null; };
+  }, []);
+
+  useLayoutEffect(() => {
+    const mq = window.matchMedia("(max-width: 760px)");
+    const sync = () => showSidebar(!mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+  useLayoutEffect(() => {
+    if (!thumb.current || !ready) return;
+    const ctx = thumb.current.getContext("2d")!;
+    ctx.clearRect(0, 0, thumb.current.width, thumb.current.height);
+    ctx.drawImage(layer.current!, 0, 0, thumb.current.width, thumb.current.height);
+  }, [ready, position, outline, sidebar]);
+
+  useEffect(() => {
+    if (!menu) return;
+    const closeOutside = (e: Event) => {
+      if (!holder.current?.contains(e.target as Node)) setMenu(null);
+    };
+    const escape = (e: globalThis.KeyboardEvent) => { if (e.key === "Escape") setMenu(null); };
+    document.addEventListener("pointerdown", closeOutside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOutside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [menu]);
 
   function keyDown(event: KeyboardEvent) {
-    if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "z") return;
+    if (!(event.metaKey || event.ctrlKey) || !["z", "y"].includes(event.key.toLowerCase())) return;
     event.preventDefault();
-    restore(position + (event.shiftKey ? 1 : -1));
+    restore(position + (event.shiftKey || event.key.toLowerCase() === "y" ? 1 : -1));
   }
-
   function begin(event: PointerEvent<HTMLCanvasElement>) {
-    if (event.button !== 0 || current.current) return;
+    if (menu) { setMenu(null); return; }
+    if (!ready || !tool || event.button !== 0 || current.current) return;
     event.currentTarget.setPointerCapture(event.pointerId);
-    current.current = { id: event.pointerId, stroke: { tool, points: [] } };
+    current.current = { id: event.pointerId, stroke: { tool, ...settings[tool], points: [] } };
     move(event);
   }
-
   function move(event: PointerEvent<HTMLCanvasElement>) {
     const active = current.current;
     if (active && active.id !== event.pointerId) return;
@@ -119,70 +137,107 @@ export function InkDemo() {
       dot.style.top = (event.clientY - box.top) + "px";
     }
     if (!active) return;
-    const { points, tool: ink } = active.stroke;
+    const { stroke } = active;
     const ctx = context();
     const samples = event.nativeEvent.getCoalescedEvents?.();
     for (const sample of samples?.length ? samples : [event.nativeEvent]) {
-      const x = (sample.clientX - box.left) * 500 / box.width;
-      const y = (sample.clientY - box.top) * 316 / box.height;
-      const previous = points.at(-1);
+      const x = (sample.clientX - box.left) * pageWidth / box.width;
+      const y = (sample.clientY - box.top) * pageHeight / box.height;
+      const previous = stroke.points.at(-1);
       const distance = previous ? Math.hypot(x - previous.x, y - previous.y) : 0;
-      if (previous && distance < 0.3) continue;
-      // A stylus controls brush pressure. Short mouse movements lay down more ink.
-      const width = sample.pointerType === "pen" ? 1.4 + 7 * sample.pressure :
-        Math.max(2.1, 6.6 - distance * 0.38);
-      const point = {
-        x, y, width: ink === "eraser" ? eraserWidth : ink === "marker" ? 22 :
-          previous ? previous.width * 0.62 + width * 0.38 : 2.6,
-      };
-      paint(ctx, ink, previous ?? point, point);
-      points.push(point);
+      if (previous && distance < .3) continue;
+      const width = penWidth(stroke, sample, distance);
+      const point = { x, y, width: previous ? previous.width * .5 + width * .5 : width };
+      paint(ctx, stroke, previous ?? point, point);
+      stroke.points.push(point);
     }
   }
-
   function end(event: PointerEvent<HTMLCanvasElement>) {
     const active = current.current;
     if (active?.id !== event.pointerId) return;
     if (event.type === "pointerup") move(event);
     current.current = null;
     if (event.pointerType !== "mouse") cursor.current!.hidden = true;
-    if (event.type === "pointercancel") {
-      restore(position);
-      return;
-    }
-    if (active.stroke.tool === "eraser" && position === 0) return;
+    if (event.type === "pointercancel") { restore(position); return; }
     history.current.splice(position, history.current.length - position, active.stroke);
     setPosition(position + 1);
   }
 
+  function changeOrder(next: Item[]) {
+    setOrder(next);
+    if (!tool || !next.includes(tool)) choose(next.find(isInk) ?? null);
+  }
+  function toggle(id: Menu) { setMenu(menu === id ? null : id); }
+  function press(item: Item) {
+    if (!isInk(item) || current.current) return;
+    if (item === tool) toggle(item);
+    else { setMenu(null); choose(item); }
+  }
+  function button(icon: SymbolName, label: string, action?: () => void, active?: boolean) {
+    return <button key={label} type="button" title={label} aria-label={label} disabled={!action}
+      aria-expanded={active} onClick={action}><MacIcon icon={icon}/></button>;
+  }
+  const pause = (fn: () => void) => () => { setMenu(null); fn(); };
   return (
-    <div className="ink-demo sample" onKeyDown={keyDown}>
-      <div className="ink-tools" role="group" aria-label="Sample drawing tools">
-        {tools.map(({ id, label }) => (
-          <button type="button" key={id} title={label} aria-label={label} aria-pressed={tool === id}
-            onClick={() => { if (!current.current) choose(id); }} />
-        ))}
-        <button type="button" disabled={position === 0} onClick={() => restore(position - 1)}
-          aria-label="Undo" title="Undo" />
-        <button type="button" disabled={position === history.current.length} onClick={() => restore(position + 1)}
-          aria-label="Redo" title="Redo" />
+    <section id="features" ref={holder} className="mac-demo" aria-label="Try Lilypad for Mac on one page" onKeyDown={keyDown}
+      onPointerDown={e => { if (menu && !(e.target as Element).closest(".mac-popover, button, canvas")) setMenu(null); }}>
+      <div className="mac-title"><i/><i/><i/><strong>{title}</strong></div>
+      <div className="mac-tabs" role="tablist" aria-label="Open notebooks"><div role="tab" aria-selected aria-disabled="true">{title}{button("close", "Close notebook")}</div></div>
+      <div className="mac-header">
+        {button("back", "Back to Notebooks")}
+        {button("sidebar", "Toggle pages sidebar", pause(() => showSidebar(!sidebar)), sidebar)}
+        {button("find", "Find")}
+        {button("undo", "Undo", position ? pause(() => restore(position - 1)) : undefined)}
+        {button("redo", "Redo", position < history.current.length ? pause(() => restore(position + 1)) : undefined)}
+        <div className="mac-space"/>
+        {button("read", "Read Only")}{button("discover", "Discover")}{button("sync", "PDF Sync")}
+        {button("swap", "Swap Sides")}
+        {button("export", "Export", () => toggle("export"), menu === "export")}
+        {button("more", "More", () => toggle("more"), menu === "more")}
       </div>
-      <div className="ink-sheet">
-        <svg viewBox="0 0 500 316" className="ink-slide" role="img" aria-label="Practice slide with a green leaf">
-          <LeafSlide />
-          {answer && <Answer />}
-        </svg>
-        <canvas ref={layer} width={500 * scale} height={316 * scale} data-tool={tool} tabIndex={0}
-          aria-label="Drawing area. Draw on the leaf or use Show answer below."
-          onPointerDown={begin} onPointerMove={move} onPointerUp={end} onPointerCancel={end}
-          onLostPointerCapture={end} onPointerLeave={() => { cursor.current!.hidden = true; }} />
-        <span ref={cursor} className="eraser-cursor" hidden aria-hidden style={{ width: eraserWidth / 500 * 100 + "%" }}/>
+      <div className="mac-body">
+        {sidebar && <aside className="mac-side" aria-label="Notebook Browser">
+          <div className="mac-side-title"><strong>{outline ? "Outline" : "Pages"}</strong>
+            {!outline && <>{button("add", "Add Page")}{button("select", "Select Multiple Pages")}</>}</div>
+          <div className="mac-segments" role="group" aria-label="Notebook view">
+            {["Pages", "Outline"].map((v, i) => <button key={v} aria-pressed={outline === !!i}
+              onClick={pause(() => showOutline(!!i))}>{v}</button>)}
+          </div>
+          {outline ? <button className="mac-heading" disabled>Leaf venation <span>1</span></button> :
+            <><div className="mac-filter"><button disabled>All Pages <MacIcon icon="down"/></button><span>1</span></div>
+              <div className="mac-thumb">
+                <button aria-label="Page 1" disabled><canvas width="360" height="255" ref={thumb}/></button>
+                {button("bookmark", "Bookmark Page")}<span>1</span>
+              </div>
+            </>}
+        </aside>}
+        <div className="mac-desk" onPointerDown={e => {
+          if (e.target === e.currentTarget && window.matchMedia("(max-width:760px)").matches) showSidebar(false);
+        }}>
+          <div className="mac-sheet">
+            <canvas ref={layer} width={pageWidth * scale} height={pageHeight * scale} data-tool={tool}
+              tabIndex={0} aria-label="Leaf venation. Write, highlight or erase on this notebook page."
+              onPointerDown={begin} onPointerMove={move} onPointerUp={end} onPointerCancel={end}
+              onLostPointerCapture={end} onPointerLeave={() => { cursor.current!.hidden = true; }}/>
+            <span ref={cursor} className="mac-eraser" hidden aria-hidden
+              style={{ width: settings.eraser.width / pageWidth * 100 + "%" }}/>
+          </div>
+          <div role="group" aria-label="Drawing tools" className="mac-tools" style={{ gridTemplateRows: `repeat(${order.length + 1}, minmax(0,1fr))` }}>
+            {order.map(id => <button type="button" key={id} title={id === tool ? palette[id] + " settings" : palette[id]} aria-label={palette[id]}
+              aria-expanded={isInk(id) ? id === menu : undefined} aria-pressed={isInk(id) ? id === tool : undefined} disabled={!isInk(id)} onClick={() => press(id)}>
+              <MacIcon icon={id === "pen" ? settings.pen.type : id}/>
+            </button>)}
+            {button("customize", "Customize Toolbar", () => toggle("customize"), menu === "customize")}
+          </div>
+        </div>
+        {menu && <div key={menu} role="group" aria-label={menu === "customize" ? "Customize Toolbar" : menu + " options"}
+          className={`mac-popover mac-${menu}`}>
+          {menu === "more" || menu === "export" ? <DocumentMenu menu={menu}/> :
+            menu === "customize" ? <Customize order={order} change={changeOrder}/> :
+              <InkMenu tool={menu} settings={settings[menu]}
+                change={patch => setSettings({ ...settings, [menu]: { ...settings[menu], ...patch } })}/>}
+        </div>}
       </div>
-      <button type="button" className="answer-button outline-link" aria-expanded={answer}
-        onClick={() => showAnswer(!answer)}>
-        {answer ? <><EyeSlash size={19} aria-hidden /> Hide answer</> : <><Eye size={19} aria-hidden /> Show answer</>}
-      </button>
-      <span role="status" className="sr-only">{answer && "The midrib is the thick vein running down the center of the leaf."}</span>
-    </div>
+    </section>
   );
 }
