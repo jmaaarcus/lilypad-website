@@ -78,6 +78,32 @@
 .product-art .spark-a { top: 8%; left: 4%; }
 .product-art .spark-b { top: 0; right: 11%; }
 .product-art .spark-c { top: 15%; right: 7%; }
+/* The header sits outside <main>. Share the height budget on the landing page. */
+@media (min-width: 768px) and (min-height: 500px) and (aspect-ratio > 4/5) {
+  .product-top:has(+ main .product-cover), .product-cover {
+    --home-header: clamp(4.75rem, 14dvh, 9rem);
+  }
+  .product-top:has(+ main .product-cover) .site-header {
+    min-height: var(--home-header);
+    padding-block: 0;
+  }
+  .product-hero {
+    min-height: calc(100dvh - var(--home-header));
+    padding-block: min(1.3rem, 2dvh) min(4.5vw, 6dvh);
+  }
+  .product-art {
+    width: min(100%, 84dvh);
+    margin: 0;
+    justify-self: center;
+  }
+  .product-copy h1 { font-size: min(7vw, 11.4dvh, 5.5rem); }
+  .product-tagline {
+    margin-block: min(1.7rem, 2.6dvh) min(0.75rem, 1.35dvh);
+    font-size: clamp(1.2rem, min(1.85vw, 3.6dvh), 1.85rem);
+  }
+  .product-copy .lede { font-size: clamp(1rem, min(1.32vw, 2.75dvh), 1.33rem); }
+  .hero-actions { margin-top: min(2.7vw, 4dvh, 3rem); }
+}
 .product-links {
   display: flex;
   flex-wrap: wrap;
