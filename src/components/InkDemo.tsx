@@ -1,13 +1,34 @@
-import { ArrowCounterClockwise, ArrowUUpLeft, Eye, EyeSlash, Highlighter, PenNib } from "@phosphor-icons/react";
-import { useRef, useState, type PointerEvent } from "react";
+import { Eye, EyeSlash } from "@phosphor-icons/react";
+import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 
 const tools = [
-  { name: "Blue pen", color: "#234acf", width: 4 },
-  { name: "Red pen", color: "#db392b", width: 4 },
-  { name: "Highlighter", color: "#ffdc2f", width: 22 },
-];
+  { id: "brush", label: "Brush pen" },
+  { id: "marker", label: "Highlighter" },
+  { id: "eraser", label: "Precision eraser" },
+] as const;
 
-type Stroke = { ink: typeof tools[number]; path: string };
+type Tool = typeof tools[number]["id"];
+type Point = { x: number; y: number; width: number };
+type Stroke = { tool: Tool; points: Point[] };
+
+const scale = 3;
+const eraserWidth = 15;
+
+// Only the annotation layer receives destination-out strokes. The original
+// slide and answer stay intact, and new strokes can cross an erased area.
+function paint(ctx: CanvasRenderingContext2D, tool: Tool, from: Point, to: Point) {
+  // Lay the marker under the pen. The complete canvas blends with the slide
+  // once, so adjoining samples never leave darker circles along the line.
+  ctx.globalCompositeOperation = tool === "eraser" ? "destination-out" :
+    tool === "marker" ? "destination-over" : "source-over";
+  ctx.strokeStyle = tool === "marker" ? "#ffe96b" : "#234acf";
+  ctx.lineCap = "round";
+  ctx.lineWidth = (from.width + to.width) / 2;
+  ctx.beginPath();
+  ctx.moveTo(from.x, from.y);
+  ctx.lineTo(to.x, to.y);
+  ctx.stroke();
+}
 
 // The leaf and the annotations share page coordinates, even after a resize.
 function LeafSlide() {
@@ -50,69 +71,112 @@ function Answer() {
 }
 
 export function InkDemo() {
-  const [tool, choose] = useState(tools[0]);
+  const [tool, choose] = useState<Tool>("brush");
   const [answer, showAnswer] = useState(false);
-  const [strokes, setStrokes] = useState<Stroke[]>([]);
-  const current = useRef<{ id: number; ink: typeof tool; path: string } | null>(null);
-  const preview = useRef<SVGPathElement>(null);
+  const layer = useRef<HTMLCanvasElement>(null);
+  const cursor = useRef<HTMLSpanElement>(null);
+  const current = useRef<{ id: number; stroke: Stroke } | null>(null);
+  const history = useRef<Stroke[]>([]);
+  const [position, setPosition] = useState(0);
 
-  function point(event: PointerEvent<SVGSVGElement>) {
-    const matrix = event.currentTarget.getScreenCTM()!;
-    const p = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
-    return `${p.x.toFixed(1)} ${p.y.toFixed(1)}`;
+  function context() {
+    const ctx = layer.current!.getContext("2d")!;
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    return ctx;
   }
 
-  function begin(event: PointerEvent<SVGSVGElement>) {
+  function restore(next: number) {
+    if (current.current || next < 0 || next > history.current.length) return;
+    const ctx = context();
+    ctx.clearRect(0, 0, 500, 316);
+    for (const { tool, points } of history.current.slice(0, next)) {
+      points.forEach((p, i) => paint(ctx, tool, points[i - 1] ?? p, p));
+    }
+    setPosition(next);
+  }
+
+  function keyDown(event: KeyboardEvent) {
+    if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "z") return;
+    event.preventDefault();
+    restore(position + (event.shiftKey ? 1 : -1));
+  }
+
+  function begin(event: PointerEvent<HTMLCanvasElement>) {
     if (event.button !== 0 || current.current) return;
     event.currentTarget.setPointerCapture(event.pointerId);
-    const path = `M${point(event)}l.1 0`;
-    current.current = { id: event.pointerId, path, ink: tool };
-    preview.current!.setAttribute("d", path);
+    current.current = { id: event.pointerId, stroke: { tool, points: [] } };
+    move(event);
   }
 
-  function move(event: PointerEvent<SVGSVGElement>) {
-    const stroke = current.current;
-    if (stroke?.id !== event.pointerId) return;
-    stroke.path += "L" + point(event);
-    preview.current!.setAttribute("d", stroke.path);
+  function move(event: PointerEvent<HTMLCanvasElement>) {
+    const active = current.current;
+    if (active && active.id !== event.pointerId) return;
+    const box = event.currentTarget.getBoundingClientRect();
+    if (tool === "eraser") {
+      const dot = cursor.current!;
+      dot.hidden = false;
+      dot.style.left = (event.clientX - box.left) + "px";
+      dot.style.top = (event.clientY - box.top) + "px";
+    }
+    if (!active) return;
+    const { points, tool: ink } = active.stroke;
+    const ctx = context();
+    const samples = event.nativeEvent.getCoalescedEvents?.();
+    for (const sample of samples?.length ? samples : [event.nativeEvent]) {
+      const x = (sample.clientX - box.left) * 500 / box.width;
+      const y = (sample.clientY - box.top) * 316 / box.height;
+      const previous = points.at(-1);
+      const distance = previous ? Math.hypot(x - previous.x, y - previous.y) : 0;
+      if (previous && distance < 0.3) continue;
+      // A stylus controls brush pressure. Short mouse movements lay down more ink.
+      const width = sample.pointerType === "pen" ? 1.4 + 7 * sample.pressure :
+        Math.max(2.1, 6.6 - distance * 0.38);
+      const point = {
+        x, y, width: ink === "eraser" ? eraserWidth : ink === "marker" ? 22 :
+          previous ? previous.width * 0.62 + width * 0.38 : 2.6,
+      };
+      paint(ctx, ink, previous ?? point, point);
+      points.push(point);
+    }
   }
 
-  function end(event: PointerEvent<SVGSVGElement>) {
-    const stroke = current.current;
-    if (stroke?.id !== event.pointerId) return;
+  function end(event: PointerEvent<HTMLCanvasElement>) {
+    const active = current.current;
+    if (active?.id !== event.pointerId) return;
+    if (event.type === "pointerup") move(event);
     current.current = null;
-    preview.current!.removeAttribute("d");
-    if (event.type !== "pointercancel") setStrokes(old => [...old, stroke]);
+    if (event.pointerType !== "mouse") cursor.current!.hidden = true;
+    if (event.type === "pointercancel") {
+      restore(position);
+      return;
+    }
+    if (active.stroke.tool === "eraser" && position === 0) return;
+    history.current.splice(position, history.current.length - position, active.stroke);
+    setPosition(position + 1);
   }
 
   return (
-    <div className="ink-demo sample">
+    <div className="ink-demo sample" onKeyDown={keyDown}>
       <div className="ink-tools" role="group" aria-label="Sample drawing tools">
-        {tools.map((ink, i) => {
-          const Icon = i === 2 ? Highlighter : PenNib;
-          return <button type="button" key={ink.name} title={ink.name} aria-label={ink.name}
-            aria-pressed={tool === ink} onClick={() => choose(ink)}>
-            <Icon size={22} color={i === 2 ? "#aa7300" : ink.color} weight="fill" aria-hidden />
-          </button>;
-        })}
-        <span className="tool-rule" />
-        <button type="button" disabled={!strokes.length} onClick={() => setStrokes(old => old.slice(0, -1))}
-          aria-label="Undo stroke" title="Undo stroke"><ArrowUUpLeft size={20} weight="bold" aria-hidden /></button>
-        <button type="button" disabled={!strokes.length && !answer} onClick={() => { setStrokes([]); showAnswer(false); }}
-          aria-label="Reset slide" title="Reset slide"><ArrowCounterClockwise size={20} weight="bold" aria-hidden /></button>
+        {tools.map(({ id, label }) => (
+          <button type="button" key={id} title={label} aria-label={label} aria-pressed={tool === id}
+            onClick={() => { if (!current.current) choose(id); }} />
+        ))}
+        <button type="button" disabled={position === 0} onClick={() => restore(position - 1)}
+          aria-label="Undo" title="Undo" />
+        <button type="button" disabled={position === history.current.length} onClick={() => restore(position + 1)}
+          aria-label="Redo" title="Redo" />
       </div>
       <div className="ink-sheet">
-        <svg viewBox="0 0 500 316" className="ink-slide" role="img" aria-label="Practice slide with a green leaf. Draw on the leaf or show the answer below."
-             onPointerDown={begin} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end}>
+        <svg viewBox="0 0 500 316" className="ink-slide" role="img" aria-label="Practice slide with a green leaf">
           <LeafSlide />
-          <g strokeLinecap="round" strokeLinejoin="round" fill="none">
-            {strokes.map(({ path, ink }, index) => (
-              <path key={index} d={path} stroke={ink.color} strokeWidth={ink.width} className={ink.width > 4 ? "marker" : ""} />
-            ))}
-            <path ref={preview} stroke={tool.color} strokeWidth={tool.width} className={tool.width > 4 ? "marker" : ""}/>
-          </g>
           {answer && <Answer />}
         </svg>
+        <canvas ref={layer} width={500 * scale} height={316 * scale} data-tool={tool} tabIndex={0}
+          aria-label="Drawing area. Draw on the leaf or use Show answer below."
+          onPointerDown={begin} onPointerMove={move} onPointerUp={end} onPointerCancel={end}
+          onLostPointerCapture={end} onPointerLeave={() => { cursor.current!.hidden = true; }} />
+        <span ref={cursor} className="eraser-cursor" hidden aria-hidden style={{ width: eraserWidth / 500 * 100 + "%" }}/>
       </div>
       <button type="button" className="answer-button outline-link" aria-expanded={answer}
         onClick={() => showAnswer(!answer)}>

@@ -27,41 +27,76 @@
 }
 .ink-demo { background: var(--sky); }
 .ink-tools, .answer-button, .page-controls { justify-content: center; margin-inline: auto; }
+/* Lilypad for Mac uses 17 pt outlines, 42 pt buttons and a 2 pt gap.
+   The mask is a 3x render of the app's LilypadOutlineIcon row. */
 .ink-tools {
-  border-radius: 3rem;
-  gap: 0.28rem;
-  background: var(--paper);
+  border-radius: 14px;
+  gap: 2px;
+  background: #fffefaf2;
   width: fit-content;
-  padding: 0.28rem;
-  box-shadow: 0 3px 8px #1f3b6821;
-  position: relative;
-  z-index: 1;
+  box-shadow: inset 0 0 0 1px #19191216, 0 4px 10px #0000001f;
 }
-.ink-tools button, .page-controls button {
-  display: grid;
-  place-items: center;
-  width: clamp(2.25rem, 10cqw, 2.65rem);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  transition: background 0.18s, transform 0.2s;
+.ink-tools button {
+  width: 42px;
+  height: 42px;
+  border-radius: inherit;
+  transition: background 0.15s, color 0.15s;
 }
-.tool-rule { width: 1px; height: 1.5rem; margin-inline: 0.25rem; background: var(--line); }
-.ink-tools [aria-pressed="true"] { background: #dbe8ff; box-shadow: inset 0 0 0 1.5px var(--ink); }
-.ink-tools button:disabled { opacity: 0.35; cursor: default; }
-.ink-tools button:enabled:hover, .page-controls button:hover { transform: translateY(-2px); background: #fff4bb; }
-.ink-tools button:active, .page-controls button:active { transform: scale(0.92); }
+.ink-tools button::before {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: currentColor;
+  mask: url("./mac-ink-toolbar.png") var(--icon-x, 0%) center / 500% 100% no-repeat;
+}
+.ink-tools button:nth-child(2) { --icon-x: 25%; }
+.ink-tools button:nth-child(3) { --icon-x: 50%; }
+.ink-tools button:nth-child(4) { --icon-x: 75%; }
+.ink-tools button:nth-child(5) { --icon-x: 100%; }
+.ink-tools button:disabled { opacity: 0.33; cursor: default; }
+.ink-tools button:enabled:hover { background: #1919120d; }
+.ink-tools button[aria-pressed="true"], .ink-tools button[aria-pressed="true"]:hover {
+  color: #0672e7;
+  background: #007aff24;
+}
+.ink-tools button:enabled:active { background: #19191218; }
 .ink-sheet, .lecture-sheet {
   background: #fffef9;
   border-radius: clamp(0.65rem, 2.8cqw, 1.1rem);
   box-shadow: 0 3px 0 #f0eddd, 0 9px 18px #1420461c;
 }
 .ink-sheet {
+  position: relative;
+  isolation: isolate;
   margin-block: 1rem 1.35rem;
   background-image: radial-gradient(#9bb1c375 0.85px, transparent 1px);
   background-size: 4cqw 4cqw;
 }
-.ink-slide { display: block; width: 100%; touch-action: none; user-select: none; cursor: crosshair; }
-.ink-slide .marker { mix-blend-mode: multiply; opacity: 0.76; }
+.ink-slide { display: block; width: 100%; }
+.ink-sheet canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  touch-action: none;
+  user-select: none;
+  cursor: crosshair;
+  mix-blend-mode: multiply;
+}
+.ink-sheet canvas[data-tool="eraser"] { cursor: none; }
+.ink-sheet canvas:not([data-tool="eraser"]) + .eraser-cursor { display: none; }
+.eraser-cursor {
+  pointer-events: none;
+  position: absolute;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border: 1px solid #343430bf;
+  border-radius: 50%;
+  background: #ffffff82;
+  box-shadow: 0 0 0 1px #ffffff8c;
+}
 .answer-button { font-weight: 500; padding: 0.62em 1.1em; }
 @media (prefers-reduced-motion: no-preference) {
   .ink-answer path { stroke-dasharray: 1; animation: write 0.5s ease-in-out both; }
@@ -153,7 +188,17 @@
   transform-origin: 0 50%;
 }
 .page-controls { gap: 1rem; justify-content: space-between; font-weight: 500; }
-.page-controls button { border: 1.5px solid; }
+.page-controls button {
+  display: grid;
+  place-items: center;
+  width: clamp(2.25rem, 10cqw, 2.65rem);
+  aspect-ratio: 1;
+  border: 1.5px solid;
+  border-radius: 50%;
+  transition: background 0.18s, transform 0.2s;
+}
+.page-controls button:hover { transform: translateY(-2px); background: #fff4bb; }
+.page-controls button:active { transform: scale(0.92); }
 .page-controls span span { font-size: 0.85em; margin-left: 0.5em; font-variant-numeric: tabular-nums; }
 .privacy-note {
   display: grid;
@@ -175,6 +220,5 @@
   .privacy-note { gap: 0.7rem; }
 }
 @media (max-width: 360px) {
-  .ink-tools { gap: 0.1rem; }
   .page-controls { gap: 0.3rem; font-size: 0.81rem; }
 }
