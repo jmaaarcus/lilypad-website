@@ -20,12 +20,12 @@ export const SHOTS = {
   },
   split: {
     ...windowSize,
-    file: "mac-guard-cells.webp?v=botany",
+    file: "mac-guard-cells.webp?v=pores",
     alt: "Guard cells around an open stoma, drawn in Lilypad for Mac",
   },
   closed: {
     ...windowSize,
-    file: "mac-closed-stoma.webp?v=botany",
+    file: "mac-closed-stoma.webp?v=pores",
     alt: "Guard cells losing water as the stoma closes, drawn in Lilypad for Mac",
   },
   chloroplast: {
