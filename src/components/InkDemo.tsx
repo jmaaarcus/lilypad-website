@@ -1,13 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { MacIcon, type SymbolName } from "./MacIcon";
 import { Customize, DocumentMenu, InkMenu, isInk, items, palette, type Ink, type InkSettings, type Item, type Menu } from "./MacMenus";
-import inkSource from "./leaf-ink.webp";
+import { notebookTitle, pages } from "./Photosynthesis";
 import "./ink-demo.css";
 
-const title = "Photosynthesis · Plant Biology";
-const pageWidth = 1123, pageHeight = 794, scale = 2;
+const scale = 2;
 type Point = { x: number; y: number; width: number };
-type Stroke = InkSettings & { tool: Ink; points: Point[] };
+type Stroke = InkSettings & { page: number; tool: Ink; points: Point[] };
 
 function paint(ctx: CanvasRenderingContext2D, stroke: Stroke, a: Point, b: Point) {
   const { tool, type } = stroke;
@@ -47,44 +46,83 @@ export function InkDemo() {
   const [sidebar, showSidebar] = useState(true);
   const [outline, showOutline] = useState(false);
   const [menu, setMenu] = useState<Menu | null>(null);
-  const [ready, setReady] = useState(false);
+  const [active, setActive] = useState(0);
+  const [previews, setPreviews] = useState<Record<number, string>>({});
   const holder = useRef<HTMLElement>(null);
-  const thumb = useRef<HTMLCanvasElement>(null);
-  const layer = useRef<HTMLCanvasElement>(null);
-  const cursor = useRef<HTMLSpanElement>(null);
-  const page = useRef<HTMLImageElement>(null);
-  const current = useRef<{ id: number; stroke: Stroke } | null>(null);
+  const scroll = useRef<HTMLDivElement>(null);
+  const sidebarEl = useRef<HTMLElement>(null);
+  const layers = useRef<(HTMLCanvasElement | null)[]>([]);
+  const sources = useRef<(HTMLImageElement | null)[]>([]);
+  const cursors = useRef<(HTMLSpanElement | null)[]>([]);
+  const current = useRef<{ id: number; pointerType: string; stroke: Stroke } | null>(null);
   const history = useRef<Stroke[]>([]);
+  const touchPan = useRef<{ start: number; top: number } | null>(null);
   const [position, setPosition] = useState(0);
 
-  // The demo starts with the transparent ink from page one of the Mac notebook.
-  // All marks, including the original ink, can be erased without touching the grid.
-  function context() {
-    const ctx = layer.current!.getContext("2d")!;
+  // Until the first edit, each sheet only needs its original image. Keep the
+  // native dimensions when drawing so portrait pages use the same pen widths.
+  function context(index: number, reset = false) {
+    const layer = layers.current[index]!;
+    const source = sources.current[index]!;
+    const { width, height } = pages[index];
+    const firstEdit = layer.width !== width * scale;
+    if (firstEdit) {
+      layer.width = width * scale;
+      layer.height = height * scale;
+    }
+    const ctx = layer.getContext("2d")!;
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    if (firstEdit || reset) {
+      ctx.clearRect(0, 0, width, height);
+      ctx.globalCompositeOperation = "source-over";
+      ctx.drawImage(source, 0, 0, width, height);
+      source.style.visibility = "hidden";
+    }
     return ctx;
   }
-  function restore(next: number) {
-    if (!page.current || current.current || next < 0 || next > history.current.length) return;
-    const ctx = context();
-    ctx.clearRect(0, 0, pageWidth, pageHeight);
-    ctx.globalCompositeOperation = "source-over";
-    ctx.drawImage(page.current, 0, 0, pageWidth, pageHeight);
-    for (const stroke of history.current.slice(0, next)) {
-      stroke.points.forEach((p, i, points) => paint(ctx, stroke, points[i - 1] ?? p, p));
+
+  function updatePreview(index: number) {
+    const thumb = document.createElement("canvas");
+    thumb.width = 320;
+    thumb.height = Math.round(320 * pages[index].height / pages[index].width);
+    thumb.getContext("2d")!.drawImage(layers.current[index]!, 0, 0, thumb.width, thumb.height);
+    const url = thumb.toDataURL();
+    setPreviews(previous => ({ ...previous, [index]: url }));
+  }
+
+  function goTo(index: number) {
+    if (!scroll.current || !pages[index]) return;
+    const target = scroll.current.children[index] as HTMLElement;
+    scroll.current.scrollTop = target.offsetTop - 9;
+    setActive(index);
+    if (window.matchMedia("(max-width: 760px)").matches) showSidebar(false);
+  }
+
+  function trackPage() {
+    const viewport = scroll.current!;
+    const line = viewport.scrollTop + Math.min(viewport.clientHeight * .38, 210);
+    let index = 0;
+    for (const sheet of viewport.children) {
+      if ((sheet as HTMLElement).offsetTop > line) break;
+      index++;
     }
+    const atEnd = viewport.scrollTop + viewport.clientHeight >= viewport.scrollHeight - 1;
+    setActive(atEnd ? pages.length - 1 : Math.max(0, index - 1));
+  }
+
+  function restore(next: number, cancelledPage?: number) {
+    if (current.current || next < 0 || next > history.current.length) return;
+    const index = cancelledPage ?? history.current[Math.min(next, position)].page;
+    const ctx = context(index, true);
+    for (let i = 0; i < next; i++) {
+      const stroke = history.current[i];
+      if (stroke.page !== index) continue;
+      stroke.points.forEach((p, j, points) => paint(ctx, stroke, points[j - 1] ?? p, p));
+    }
+    updatePreview(index);
+    if (cancelledPage === undefined && index !== active) goTo(index);
     setPosition(next);
   }
-  useEffect(() => {
-    const image = new Image();
-    image.onload = () => {
-      page.current = image;
-      restore(0);
-      setReady(true);
-    };
-    image.src = inkSource;
-    return () => { image.onload = null; };
-  }, []);
 
   useLayoutEffect(() => {
     const mq = window.matchMedia("(max-width: 760px)");
@@ -94,11 +132,14 @@ export function InkDemo() {
     return () => mq.removeEventListener("change", sync);
   }, []);
   useLayoutEffect(() => {
-    if (!thumb.current || !ready) return;
-    const ctx = thumb.current.getContext("2d")!;
-    ctx.clearRect(0, 0, thumb.current.width, thumb.current.height);
-    ctx.drawImage(layer.current!, 0, 0, thumb.current.width, thumb.current.height);
-  }, [ready, position, outline, sidebar]);
+    const side = sidebarEl.current;
+    const item = side?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!side || !item) return;
+    const bounds = side.getBoundingClientRect();
+    const rect = item.getBoundingClientRect();
+    if (rect.bottom > bounds.bottom) side.scrollTop += rect.bottom - bounds.bottom + 24;
+    if (rect.top < bounds.top) side.scrollTop -= bounds.top - rect.top + 12;
+  }, [active, outline, sidebar]);
 
   useEffect(() => {
     if (!menu) return;
@@ -115,30 +156,36 @@ export function InkDemo() {
   }, [menu]);
 
   function keyDown(event: KeyboardEvent) {
+    if (!menu && (event.key === "PageDown" || event.key === "PageUp")) {
+      event.preventDefault();
+      goTo(active + (event.key === "PageDown" ? 1 : -1));
+      return;
+    }
     if (!(event.metaKey || event.ctrlKey) || !["z", "y"].includes(event.key.toLowerCase())) return;
     event.preventDefault();
     restore(position + (event.shiftKey || event.key.toLowerCase() === "y" ? 1 : -1));
   }
-  function begin(event: PointerEvent<HTMLCanvasElement>) {
+  function begin(index: number, event: PointerEvent<HTMLCanvasElement>) {
     if (menu) { setMenu(null); return; }
-    if (!ready || !tool || event.button !== 0 || current.current) return;
+    if (touchPan.current || !sources.current[index]?.naturalWidth || !tool || event.button !== 0 || current.current) return;
     event.currentTarget.setPointerCapture(event.pointerId);
-    current.current = { id: event.pointerId, stroke: { tool, ...settings[tool], points: [] } };
-    move(event);
+    current.current = { id: event.pointerId, pointerType: event.pointerType, stroke: { page: index, tool, ...settings[tool], points: [] } };
+    move(index, event);
   }
-  function move(event: PointerEvent<HTMLCanvasElement>) {
+  function move(index: number, event: PointerEvent<HTMLCanvasElement>) {
     const active = current.current;
-    if (active && active.id !== event.pointerId) return;
+    if (active && (active.id !== event.pointerId || active.stroke.page !== index)) return;
+    const { width: pageWidth, height: pageHeight } = pages[index];
     const box = event.currentTarget.getBoundingClientRect();
     if (tool === "eraser") {
-      const dot = cursor.current!;
+      const dot = cursors.current[index]!;
       dot.hidden = false;
       dot.style.left = (event.clientX - box.left) + "px";
       dot.style.top = (event.clientY - box.top) + "px";
     }
     if (!active) return;
     const { stroke } = active;
-    const ctx = context();
+    const ctx = context(index);
     const samples = event.nativeEvent.getCoalescedEvents?.();
     for (const sample of samples?.length ? samples : [event.nativeEvent]) {
       const x = (sample.clientX - box.left) * pageWidth / box.width;
@@ -155,12 +202,28 @@ export function InkDemo() {
   function end(event: PointerEvent<HTMLCanvasElement>) {
     const active = current.current;
     if (active?.id !== event.pointerId) return;
-    if (event.type === "pointerup") move(event);
+    const index = active.stroke.page;
+    if (event.type === "pointerup") move(index, event);
     current.current = null;
-    if (event.pointerType !== "mouse") cursor.current!.hidden = true;
-    if (event.type === "pointercancel") { restore(position); return; }
+    if (event.pointerType !== "mouse") cursors.current[index]!.hidden = true;
+    if (event.type === "pointercancel") { restore(position, index); return; }
     history.current.splice(position, history.current.length - position, active.stroke);
+    updatePreview(index);
     setPosition(position + 1);
+  }
+
+  // A second finger switches from inking to navigation without leaving a
+  // stray dot on the page. Let a stylus finish its stroke independently.
+  function startPan(touches: React.TouchList) {
+    if (touches.length !== 2 || !scroll.current) return;
+    if (current.current) {
+      if (current.current.pointerType !== "touch") return;
+      const pageIndex = current.current.stroke.page;
+      current.current = null;
+      restore(position, pageIndex);
+      cursors.current[pageIndex]!.hidden = true;
+    }
+    touchPan.current = { start: (touches[0].clientY + touches[1].clientY) / 2, top: scroll.current.scrollTop };
   }
 
   function changeOrder(next: Item[]) {
@@ -179,10 +242,10 @@ export function InkDemo() {
   }
   const pause = (fn: () => void) => () => { setMenu(null); fn(); };
   return (
-    <section id="features" ref={holder} className="mac-demo" aria-label="Try Lilypad for Mac on one page" onKeyDown={keyDown}
+    <section id="features" ref={holder} className="mac-demo" aria-label="Try Lilypad for Mac — Photosynthesis" onKeyDown={keyDown}
       onPointerDown={e => { if (menu && !(e.target as Element).closest(".mac-popover, button, canvas")) setMenu(null); }}>
-      <div className="mac-title"><i/><i/><i/><strong>{title}</strong></div>
-      <div className="mac-tabs" role="tablist" aria-label="Open notebooks"><div role="tab" aria-selected aria-disabled="true">{title}{button("close", "Close notebook")}</div></div>
+      <div className="mac-title"><i/><i/><i/><strong>{notebookTitle}</strong></div>
+      <div className="mac-tabs" role="tablist" aria-label="Open notebooks"><div role="tab" aria-selected aria-disabled="true">{notebookTitle}{button("close", "Close notebook")}</div></div>
       <div className="mac-header">
         {button("back", "Back to Notebooks")}
         {button("sidebar", "Toggle pages sidebar", pause(() => showSidebar(!sidebar)), sidebar)}
@@ -196,31 +259,55 @@ export function InkDemo() {
         {button("more", "More", () => toggle("more"), menu === "more")}
       </div>
       <div className="mac-body">
-        {sidebar && <aside className="mac-side" aria-label="Notebook Browser">
+        {sidebar && <aside ref={sidebarEl} className="mac-side" aria-label="Notebook Browser">
           <div className="mac-side-title"><strong>{outline ? "Outline" : "Pages"}</strong>
             {!outline && <>{button("add", "Add Page")}{button("select", "Select Multiple Pages")}</>}</div>
           <div className="mac-segments" role="group" aria-label="Notebook view">
             {["Pages", "Outline"].map((v, i) => <button key={v} aria-pressed={outline === !!i}
               onClick={pause(() => showOutline(!!i))}>{v}</button>)}
           </div>
-          {outline ? <button className="mac-heading" disabled>Leaf venation <span>1</span></button> :
-            <><div className="mac-filter"><button disabled>All Pages <MacIcon icon="down"/></button><span>1</span></div>
-              <div className="mac-thumb">
-                <button aria-label="Page 1" disabled><canvas width="360" height="255" ref={thumb}/></button>
-                {button("bookmark", "Bookmark Page")}<span>1</span>
-              </div>
-            </>}
+          {outline ? <div className="mac-outline">
+            {pages.map((page, index) => <button key={page.title} className="mac-heading"
+              aria-current={index === active ? "page" : undefined} onClick={pause(() => goTo(index))}>
+              {page.title}<span>{index + 1}</span>
+            </button>)}
+          </div> : <>
+            <div className="mac-filter"><button disabled>All Pages <MacIcon icon="down"/></button><span>{pages.length}</span></div>
+            <div className="mac-thumbs">
+              {pages.map((page, index) => <div className="mac-thumb" key={page.title}>
+                <button aria-label={`Page ${index + 1}: ${page.title}`} aria-current={index === active ? "page" : undefined}
+                  onClick={pause(() => goTo(index))}>
+                  <img alt="" src={previews[index] ?? page.thumb} width={page.width} height={page.height} draggable={false}/>
+                </button>
+                {button("bookmark", "Bookmark Page")}<span>{index + 1}</span>
+              </div>)}
+            </div>
+          </>}
         </aside>}
         <div className="mac-desk" onPointerDown={e => {
           if (e.target === e.currentTarget && window.matchMedia("(max-width:760px)").matches) showSidebar(false);
         }}>
-          <div className="mac-sheet">
-            <canvas ref={layer} width={pageWidth * scale} height={pageHeight * scale} data-tool={tool}
-              tabIndex={0} aria-label="Leaf venation. Write, highlight or erase on this notebook page."
-              onPointerDown={begin} onPointerMove={move} onPointerUp={end} onPointerCancel={end}
-              onLostPointerCapture={end} onPointerLeave={() => { cursor.current!.hidden = true; }}/>
-            <span ref={cursor} className="mac-eraser" hidden aria-hidden
-              style={{ width: settings.eraser.width / pageWidth * 100 + "%" }}/>
+          <div ref={scroll} className="mac-scroll" onScroll={trackPage} role="region" aria-label="Notebook pages"
+            onTouchStart={e => startPan(e.touches)}
+            onTouchMove={e => {
+              const pan = touchPan.current;
+              if (!pan || e.touches.length !== 2) return;
+              e.currentTarget.scrollTop = pan.top + pan.start - (e.touches[0].clientY + e.touches[1].clientY) / 2;
+            }}
+            onTouchEnd={e => { if (e.touches.length < 2) touchPan.current = null; }}
+            onTouchCancel={() => { touchPan.current = null; }}>
+            {pages.map((page, index) => <div key={page.title} className="mac-sheet"
+              style={{ aspectRatio: page.width + "/" + page.height, width: `calc(var(--paper-width) * ${page.width / 1123})` }}>
+              <img alt="" ref={el => { sources.current[index] = el; }} src={page.src}
+                loading={index === 0 ? "eager" : "lazy"} width={page.width} height={page.height} draggable={false}/>
+              <canvas ref={el => { layers.current[index] = el; }} width="1" height="1" data-tool={tool}
+                tabIndex={0} aria-label={`Page ${index + 1}. ${page.title}. Write, highlight or erase.`}
+                onPointerDown={e => begin(index, e)} onPointerMove={e => move(index, e)}
+                onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end}
+                onPointerLeave={() => { cursors.current[index]!.hidden = true; }}/>
+              <span ref={el => { cursors.current[index] = el; }} className="mac-eraser" hidden aria-hidden
+                style={{ width: settings.eraser.width / page.width * 100 + "%" }}/>
+            </div>)}
           </div>
           <div role="group" aria-label="Drawing tools" className="mac-tools" style={{ gridTemplateRows: `repeat(${order.length + 1}, minmax(0,1fr))` }}>
             {order.map(id => <button type="button" key={id} title={id === tool ? palette[id] + " settings" : palette[id]} aria-label={palette[id]}

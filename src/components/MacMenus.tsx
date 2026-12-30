@@ -1,3 +1,4 @@
+import { pages } from "./Photosynthesis";
 import { useRef, type PointerEvent } from "react";
 import { MacIcon, type SymbolName } from "./MacIcon";
 
@@ -29,7 +30,7 @@ export function DocumentMenu({ menu }: { menu: "more" | "export" }) {
       <div className="mac-group" key={title}>
         {title && <h4>{title}</h4>}
         {rows.map(([icon, label]) => (
-          <button key={icon} disabled><MacIcon icon={icon} />{label}{icon === "goto" && <small>1–1</small>}</button>
+          <button key={icon} disabled><MacIcon icon={icon} />{label}{icon === "goto" && <small>1–{pages.length}</small>}</button>
         ))}
       </div>
     ))}
