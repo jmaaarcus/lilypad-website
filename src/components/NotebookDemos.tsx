@@ -5,76 +5,47 @@ import { Link } from "react-router";
 import { SHOTS } from "../content/screenshots";
 import { Device } from "./Device";
 import { InkDemo } from "./InkDemo";
+import { pages as sheets, transportIndex } from "./Photosynthesis";
 import { Reveal } from "./Reveal";
 import "./notebook.css";
 
+// Each viewBox isolates part of the same handwritten diagram used in the pen demo.
 const cues = [
   {
-    title: "Water in", time: "04:12",
-    caption: "See those two guard cells? When water moves in, they swell.",
-    color: "#2b5ac0", symbol: "H₂O",
+    title: "Photosystem I", time: "04:12", crop: "130 86 70 107",
+    caption: "Follow the blue arrow from photosystem I to ferredoxin, marked Fd. Which way can the electron go next?",
   },
   {
-    title: "Pore opens", time: "04:26",
-    caption: "As the cells swell, they bow apart. That little gap lets carbon dioxide into the leaf.",
-    color: "#11654a", symbol: "CO₂",
+    title: "Return path", time: "04:26", crop: "53 92 70 107",
+    caption: "In cyclic flow, the electron returns to the plastoquinone pool. It passes through cytochrome b₆f on its way back to photosystem I.",
   },
   {
-    title: "Water out", time: "04:41",
-    caption: "Now the guard cells lose water. The pore closes, so the leaf loses less water.",
-    color: "#b73c2c", symbol: "H₂O",
+    title: "ATP synthase", time: "04:41", crop: "201 79 70 107",
+    caption: "Protons flow back through ATP synthase. The loop helps make more ATP without producing extra NADPH.",
   },
 ];
 
-function GuardCells({ index }: { index: number }) {
-  const open = index === 1;
-  return (
-    <svg viewBox="0 0 116 110" aria-hidden="true">
-      <text x="58" y="20" textAnchor="middle" fontSize="20" fill="currentColor" fontStyle="italic">{cues[index].symbol}</text>
-      <g fill="none" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
-        {[-1, 1].map(side => (
-          <g key={side} transform={`translate(${58 - (open ? 7 : 0) * side} 67) scale(${side} 1)`}>
-            <path d={open
-              ? "M-4 -21 Q-19 -4 -4 20 C5 40 -37 34 -35 0 C-34 -34 6 -41 -4 -21Z"
-              : "M-3 -20 Q-6 0 -2 20 C-1 42 -30 28 -30 0 C-29 -26 -2 -39 -3 -20Z"}
-              stroke="#20583e" fill={open ? "#8cd198" : "#c5e8a8"}/>
-            <path d="M-18 -16l-2 4 M-15 11l2 4 M-23 0l1 3" stroke="#368653" strokeWidth="4" />
-            {index === 0 && <path d="M-55 -25 Q-39 -24 -29 -13 m-1 -10 1 10 -10 1" stroke="currentColor"/>}
-            {index === 2 && <path d="M-26 -12 Q-39 3 -53 -2 m7 -7 -7 7 6 8" stroke="currentColor"/>}
-          </g>
-        ))}
-        {open && <path stroke="currentColor" d="M57 29 Q54 51 59 69 l-8 -8 m8 8 7 -10"/>}
-      </g>
-    </svg>
-  );
-}
-
-const peaks = Array.from({ length: 75 }, (_, i) =>
-  Math.round(16 + 78 * Math.abs(Math.sin(i * 2.47) * Math.cos(i * 0.34))));
-
 function LectureDemo() {
-  const [index, select] = useState(1);
+  const [index, select] = useState(0);
   const cue = cues[index];
   return (
     <div className="lecture-demo sample">
       <div className="lecture-sheet">
-        <div className="sample-heading"><span>Guard cells</span><span>BIO 101</span></div>
+        <div className="sample-heading"><span>Cyclic electron flow</span><span>Page 6</span></div>
         <div className="sketches" role="group" aria-label="Jump to a note in the sample lecture">
           {cues.map((item, i) => (
             <button type="button" key={item.time} aria-pressed={i === index}
-              aria-label={`${item.title} at ${item.time}`} onClick={() => select(i)} style={{ color: item.color }}>
-              <GuardCells index={i} />
+              aria-label={`${item.title} at ${item.time}`} onClick={() => select(i)}>
+              <svg viewBox={item.crop} aria-hidden="true" overflow="hidden">
+                <image href={sheets[transportIndex].src} width="510" height="361" />
+              </svg>
               <span>{item.title}</span>
             </button>
           ))}
         </div>
         <div className="recording">
           <div className="recording-info">
-            <Waveform size={21} weight="bold" aria-hidden /> <span>Silent sample</span> <span>{cue.time}</span>
-          </div>
-          <div className="wave" aria-hidden>
-            {peaks.map((height, i) => <i key={i} style={{ height: height + "%" }} />)}
-            <div className="playhead" style={{ left: (index + 0.5) * 100 / cues.length + "%" }} />
+            <Waveform size={21} weight="bold" aria-hidden /> <span>Sample transcript</span> <span>{cue.time}</span>
           </div>
           <div className="captions" role="status" aria-atomic="true">
             {cues.map((item, i) => (
@@ -90,9 +61,9 @@ function LectureDemo() {
 }
 
 const pages = [
-  { title: "Chloroplast", shot: SHOTS.chloroplast },
-  { title: "Light reactions", shot: SHOTS.transport },
-  { title: "Calvin cycle", shot: SHOTS.calvin },
+  { title: "Chloroplast", shot: SHOTS.chloroplast, note: "Find the stacks of thylakoids. The next page zooms in on one membrane." },
+  { title: "Light reactions", shot: SHOTS.transport, note: "Trace electrons in blue and protons in red. Look for ATP and NADPH on the stroma side." },
+  { title: "Calvin cycle", shot: SHOTS.calvin, note: "One G3P leaves the cycle. Add the 6 ATP used for reduction to the 3 ATP used to regenerate RuBP." },
 ];
 
 function Flipbook() {
@@ -117,6 +88,7 @@ function Flipbook() {
         <span role="status" aria-atomic="true">{pages[page].title} <span>{page + 1} / {pages.length}</span></span>
         <button type="button" aria-label="Next notebook page" onClick={() => turn(1)}><ArrowRight size={20} weight="bold" aria-hidden /></button>
       </div>
+      <p className="page-caption" aria-live="polite">{pages[page].note}</p>
     </div>
   );
 }
@@ -124,14 +96,24 @@ function Flipbook() {
 export function NotebookDemos() {
   return (
     <>
+      <section id="features" className="page notebook-story pen-prompt" aria-labelledby="pen-title">
+        <div className="story-copy">
+          <p className="eyebrow"><Leaf size={23} weight="bold" aria-hidden /> Biology · Cyclic electron flow</p>
+          <h2 id="pen-title" className="display title-section">Add the return arrow.</h2>
+        </div>
+        <div>
+          <p className="lede">The diagram on page 6 shows linear flow. Use the pen to draw a curve from ferredoxin (Fd) back to plastoquinone (PQ). You’ve just added the cyclic route around photosystem I.</p>
+          <p className="supporting">Tap the pen again to change color. Try the highlighter on the proton gradient, then undo a stroke. Your marks disappear when you reload this sample.</p>
+        </div>
+      </section>
       <InkDemo />
 
       <section id="split-audio" aria-labelledby="split-audio-title" className="page product-section notebook-story reverse">
         <Reveal className="story-copy">
           <p className="eyebrow"><Waveform size={23} weight="bold" aria-hidden /> Linked audio · Pro</p>
           <h2 id="split-audio-title" className="display title-section">What did that arrow mean?</h2>
-          <p className="lede">Past me drew three arrows and called it a day. Good thing I hit record.</p>
-          <p className="supporting">Tap a sketch to jump to that line in the sample lecture. In Lilypad, tap a stroke you wrote while recording to hear your professor say it again.</p>
+          <p className="lede">With Pro, record a lecture as you take notes. Tap a stroke later to play the part you heard while drawing it.</p>
+          <p className="supporting">Try a silent example here. Select a detail from the handwritten diagram to jump to its line in a fictional lecture transcript.</p>
         </Reveal>
         <Reveal className="sample-entrance" delay={0.08}><LectureDemo /></Reveal>
       </section>
@@ -139,9 +121,9 @@ export function NotebookDemos() {
       <section id="stem-tools" aria-labelledby="stem-tools-title" className="page product-section notebook-story">
         <Reveal className="story-copy">
           <p className="eyebrow"><Leaf size={23} weight="bold" aria-hidden /> Drawing tools</p>
-          <h2 id="stem-tools-title" className="display title-section">Follow that electron.</h2>
-          <p className="lede">I thought photosynthesis was one equation. Three pages and a small crisis later, here we are.</p>
-          <p className="supporting">Flip through my notes. I gave electrons and protons different colors, then used the lasso to scoot the drawing over when I ran out of room.</p>
+          <h2 id="stem-tools-title" className="display title-section">Why go in circles?</h2>
+          <p className="lede">For one net molecule of G3P, the Calvin cycle uses 9 ATP and 6 NADPH. Cyclic flow can help supply the extra ATP.</p>
+          <p className="supporting">Keep the diagram beside a table of inputs and outputs. Use the lasso to move the drawing as a group when you need another column. Flip through three pages from Lilypad for Mac and open any one at full size.</p>
           <a className="navlink sample-link" href="#pricing">View pricing <ArrowRight size={17} weight="bold" aria-hidden /></a>
         </Reveal>
         <Reveal className="sample-entrance" delay={0.08}><Flipbook /></Reveal>

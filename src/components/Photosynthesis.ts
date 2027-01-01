@@ -15,3 +15,5 @@ export const pages = [
     width: portrait ? 794 : 1123, height: portrait ? 1123 : 794,
   };
 });
+
+export const transportIndex = pages.findIndex(page => page.title === "Electron transport");

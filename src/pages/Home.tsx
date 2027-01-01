@@ -65,8 +65,8 @@ function Hero() {
         <div className="product-hero">
           <motion.div variants={item} className="product-copy">
             <h1 id="home-title" className="display">Lilypad.</h1>
-            <p className="product-tagline">“Next slide.” Already?!</p>
-            <p className="lede">Skip copying the whole slide. Write right on it, scoot your notes over, and keep going. Recording with Pro? Click that frantic little scribble to hear what you missed.</p>
+            <p className="product-tagline">Where did that electron go?</p>
+            <p className="lede">Draw on a lecture slide, move a diagram with the lasso, and keep writing. Try it on seven pages of handwritten notes about photosynthesis.</p>
             <div className="hero-actions">
               <a href={MAC_DOWNLOAD_URL} className="pill">
                 Download for Mac <DownloadSimple size={21} weight="bold" aria-hidden="true" />
@@ -81,7 +81,7 @@ function Hero() {
             <StarFour className="spark spark-b" weight="fill" aria-hidden="true" />
             <StarFour className="spark spark-c" weight="fill" aria-hidden="true" />
             <motion.div className="product-window" style={{ rotateX: tilt, rotateY: yaw, rotateZ: roll }}>
-              <Device shot={SHOTS.hero} priority />
+              <Device shot={SHOTS.transport} priority />
             </motion.div>
             {webgl && (
               <div className="pointer-events-none absolute inset-0 hidden md:block" aria-hidden="true">

@@ -131,6 +131,12 @@
   scrollbar-width: none;
   overflow-anchor: none;
 }
+/* Keep the last landscape sheet top-alignable even on a tall phone. */
+.mac-scroll::after {
+  content: "";
+  display: block;
+  height: max(0px, calc(100% - var(--paper-width) * 794 / 1123));
+}
 .mac-scroll::-webkit-scrollbar { display: none; }
 .mac-sheet {
   position: relative;

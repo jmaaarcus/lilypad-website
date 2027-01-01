@@ -8,11 +8,6 @@ export interface Shot {
 const windowSize = { width: 2880, height: 1460 };
 
 export const SHOTS = {
-  hero: {
-    ...windowSize,
-    file: "mac-leaf-venation.webp?v=dotted",
-    alt: "Leaf venation in Lilypad for Mac, with a magnified vein network and handwritten notes on xylem and phloem",
-  },
   chloroplast: {
     ...windowSize,
     file: "mac-chloroplast.webp?v=dotted",

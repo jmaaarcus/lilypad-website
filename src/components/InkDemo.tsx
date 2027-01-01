@@ -1,7 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { MacIcon, type SymbolName } from "./MacIcon";
 import { Customize, DocumentMenu, InkMenu, isInk, items, palette, type Ink, type InkSettings, type Item, type Menu } from "./MacMenus";
-import { notebookTitle, pages } from "./Photosynthesis";
+import { notebookTitle, pages, transportIndex } from "./Photosynthesis";
 import "./ink-demo.css";
 
 const scale = 2;
@@ -61,7 +61,7 @@ export function InkDemo() {
   const [sidebar, showSidebar] = useState(true);
   const [outline, showOutline] = useState(false);
   const [menu, setMenu] = useState<Menu | null>(null);
-  const [active, setActive] = useState(0);
+  const [active, setActive] = useState(transportIndex);
   const [previews, setPreviews] = useState<Record<number, string>>({});
   const holder = useRef<HTMLElement>(null);
   const scroll = useRef<HTMLDivElement>(null);
@@ -143,6 +143,7 @@ export function InkDemo() {
     const mq = window.matchMedia("(max-width: 760px)");
     const sync = () => showSidebar(!mq.matches);
     sync();
+    goTo(transportIndex);
     mq.addEventListener("change", sync);
     return () => mq.removeEventListener("change", sync);
   }, []);
@@ -257,7 +258,7 @@ export function InkDemo() {
   }
   const pause = (fn: () => void) => () => { setMenu(null); fn(); };
   return (
-    <section id="features" ref={holder} className="mac-demo" aria-label="Try Lilypad for Mac — Photosynthesis" onKeyDown={keyDown}
+    <section id="notebook" ref={holder} className="mac-demo" aria-label="Try Lilypad for Mac — Photosynthesis" onKeyDown={keyDown}
       onPointerDown={e => { if (menu && !(e.target as Element).closest(".mac-popover, button, canvas")) setMenu(null); }}>
       <div className="mac-title"><i/><i/><i/><strong>{notebookTitle}</strong></div>
       <div className="mac-tabs" role="tablist" aria-label="Open notebooks"><div role="tab" aria-selected aria-disabled="true">{notebookTitle}{button("close", "Close notebook")}</div></div>
@@ -315,7 +316,7 @@ export function InkDemo() {
               style={{ aspectRatio: page.width + "/" + page.height, width: `calc(var(--paper-width) * ${page.width / 1123})` }}>
               <DottedPaper width={page.width} height={page.height} />
               <img alt="" ref={el => { sources.current[index] = el; }} src={page.src}
-                loading={index === 0 ? "eager" : "lazy"} width={page.width} height={page.height} draggable={false}/>
+                loading={index === transportIndex ? "eager" : "lazy"} width={page.width} height={page.height} draggable={false}/>
               <canvas ref={el => { layers.current[index] = el; }} width="1" height="1" data-tool={tool}
                 tabIndex={0} aria-label={`Page ${index + 1}. ${page.title}. Write, highlight or erase.`}
                 onPointerDown={e => begin(index, e)} onPointerMove={e => move(index, e)}
