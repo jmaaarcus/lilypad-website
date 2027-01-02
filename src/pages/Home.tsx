@@ -1,6 +1,7 @@
 import { DownloadSimple, ArrowDown, StarFour } from "@phosphor-icons/react";
 import { motion, useInView, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { Component, Suspense, lazy, useRef, useState, type ReactNode } from "react";
+import { OtherApps, ProductLabel } from "../components/ProductGuide";
 import { Device } from "../components/Device";
 import { PricingSection } from "../components/PricingSection";
 import { NotebookDemos } from "../components/NotebookDemos";
@@ -16,6 +17,7 @@ export function Home() {
       <Hero />
       <NotebookDemos />
       <PricingSection />
+      <OtherApps current="lilypad" />
     </>
   );
 }
@@ -64,6 +66,7 @@ function Hero() {
       <motion.div className="page" initial="hidden" animate="show" variants={{ show: { transition: { staggerChildren: 0.09 } } }}>
         <div className="product-hero">
           <motion.div variants={item} className="product-copy">
+            <ProductLabel app="lilypad"/>
             <h1 id="home-title" className="display">Lilypad.</h1>
             <p className="product-tagline">Where did that electron go?</p>
             <p className="lede">Draw on a lecture slide, move a diagram with the lasso, and keep writing. Try it on seven pages of handwritten notes about photosynthesis.</p>

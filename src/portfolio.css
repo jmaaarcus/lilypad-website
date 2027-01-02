@@ -6,6 +6,7 @@
   --mint: #ace7ba;
   --lilac: #c5b1ff;
   --sky: #badaff;
+  --apricot: #ffcc91;
   --card-radius: clamp(1.4rem, 2.5vw, 2.6rem);
   --body: 'Helvetica Neue', 'Inter Tight Variable', Helvetica, Arial, sans-serif;
   --headline: var(--body);

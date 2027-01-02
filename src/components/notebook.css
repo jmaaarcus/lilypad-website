@@ -4,7 +4,8 @@
   align-items: center;
   gap: var(--section-gap);
 }
-.pen-prompt { padding-block: clamp(2.4rem, 5vw, 5rem); }
+.botany-sheet svg { width: 100%; margin-block: 3cqw; }
+.notebook-tip { font-size: .9rem; }
 .page-caption { margin-top: 1.2rem; min-height: 4.6em; line-height: 1.5; }
 .notebook-story.reverse { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
 .notebook-story.reverse .sample-entrance { grid-area: 1 / 1; }

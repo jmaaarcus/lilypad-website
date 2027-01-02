@@ -50,7 +50,7 @@ function penWidth(stroke: Stroke, sample: globalThis.PointerEvent, distance: num
   }
 }
 
-export function InkDemo() {
+export function InkDemo({ exercise }: { exercise: { page: number; tool: Ink } }) {
   const [tool, choose] = useState<Ink | null>("pen");
   const [settings, setSettings] = useState<Record<Ink, InkSettings>>({
     pen: { type: "pen", color: "#204bce", width: 3 },
@@ -143,10 +143,16 @@ export function InkDemo() {
     const mq = window.matchMedia("(max-width: 760px)");
     const sync = () => showSidebar(!mq.matches);
     sync();
-    goTo(transportIndex);
+
     mq.addEventListener("change", sync);
     return () => mq.removeEventListener("change", sync);
   }, []);
+  useLayoutEffect(() => {
+    goTo(exercise.page);
+    choose(exercise.tool);
+    setOrder(current => current.includes(exercise.tool) ? current : [...current, exercise.tool]);
+    setMenu(null);
+  }, [exercise]);
   useLayoutEffect(() => {
     const side = sidebarEl.current;
     const item = side?.querySelector<HTMLElement>('[aria-current="page"]');

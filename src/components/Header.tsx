@@ -7,7 +7,7 @@ export function Header() {
   const { pathname, hash } = useLocation();
   const home = pathname === "/";
   return (
-    <div className="product-top">
+    <div id="top" className="product-top">
       <header className="site-header wrap flex items-center justify-between">
         <BackHome />
         <nav className="site-nav flex items-center" aria-label="Main">
@@ -16,6 +16,7 @@ export function Header() {
           ) : (
             <a className="navlink" href={asset("")}>Lilypad</a>
           )}
+          {home && <a className="navlink" href="#essay" aria-current={hash === "#essay" ? "location" : undefined}>Essay</a>}
           {home && <a className="navlink hidden md:inline" href="#split-audio" aria-current={hash === "#split-audio" ? "location" : undefined}>Replay</a>}
           <a className="navlink" href={home ? "#pricing" : asset("#pricing")} aria-current={home && hash === "#pricing" ? "location" : undefined}>Pricing</a>
           <Link className="navlink" to="/support" aria-current={pathname.startsWith("/support") ? "page" : undefined}>Support</Link>

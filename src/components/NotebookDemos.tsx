@@ -1,7 +1,9 @@
-import { ArrowLeft, ArrowRight, Leaf, ShieldCheck, Waveform } from "@phosphor-icons/react";
+import { ArrowLeft, ArrowRight, DownloadSimple, Leaf, ShieldCheck, Waveform } from "@phosphor-icons/react";
 import { motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
 import { Link } from "react-router";
+import { asset } from "../content/site";
+import { Guide } from "./ProductGuide";
 import { SHOTS } from "../content/screenshots";
 import { Device } from "./Device";
 import { InkDemo } from "./InkDemo";
@@ -93,20 +95,47 @@ function Flipbook() {
   );
 }
 
+const exercises = [
+  { name: "Trace", tool: "pen", page: transportIndex, region: "8 56 260 168",
+    text: "On page 6, use the pen to connect ferredoxin (Fd) back to plastoquinone (PQ). Tap the pen again to choose a color that stands out from the linear pathway." },
+  { name: "Highlight", tool: "marker", page: transportIndex, region: "8 56 260 168",
+    text: "Highlight the protons in the lumen, then follow the red arrow through ATP synthase. Switch to the eraser to refine your own marks while keeping the original diagram intact." },
+  { name: "Count", tool: "pen", page: transportIndex + 1, region: "8 56 260 168",
+    text: "Turn to page 7. Circle the ATP costs for reduction and regeneration. Write the total beside the cycle, then compare it with the number of NADPH molecules used." },
+] as const;
+
 export function NotebookDemos() {
+  const [task, select] = useState(0);
+  const [exercise, load] = useState<{ tool: "pen" | "marker"; page: number }>(exercises[0]);
+  const current = exercises[task];
+  const sheet = sheets[current.page];
   return (
     <>
-      <section id="features" className="page notebook-story pen-prompt" aria-labelledby="pen-title">
-        <div className="story-copy">
-          <p className="eyebrow"><Leaf size={23} weight="bold" aria-hidden /> Biology · Cyclic electron flow</p>
-          <h2 id="pen-title" className="display title-section">Add the return arrow.</h2>
-        </div>
-        <div>
-          <p className="lede">The diagram on page 6 shows linear flow. Use the pen to draw a curve from ferredoxin (Fd) back to plastoquinone (PQ). You’ve just added the cyclic route around photosystem I.</p>
-          <p className="supporting">Tap the pen again to change color. Try the highlighter on the proton gradient, then undo a stroke. Your marks disappear when you reload this sample.</p>
-        </div>
-      </section>
-      <InkDemo />
+      <Guide app="lilypad" id="features" label="Biology · Cyclic electron flow" icon={<Leaf weight="bold" aria-hidden/>}
+        title="Add the return arrow."
+        intro="Start with a page of handwritten notes. Choose an exercise to open the right page and drawing tool in the sample notebook below."
+        items={exercises} selected={task} onSelect={select}
+        action={<>
+          <a className="navlink" href="#notebook" onClick={() => load({ ...current })}>Try on page {current.page + 1} <ArrowRight weight="bold"/></a>
+          <a className="navlink" href={asset("Photosynthesis.pdf")} download>Notebook · PDF <DownloadSimple weight="bold"/></a>
+        </>}>
+        <figure className="guide-sheet botany-sheet">
+          <div className="guide-byline"><span>{sheet.title}</span><span>Page {current.page + 1} of {sheets.length}</span></div>
+          <svg viewBox={current.region} role="img" aria-label={sheet.title + " with a suggested annotation"}>
+            <image href={sheet.src} width="510" height="361" />
+            {task === 0 && <path d="M181 126 C164 86 87 92 77 134 m-5 -9 5 10 9 -7"
+              fill="none" stroke="#8840a7" strokeWidth="2" strokeLinecap="round" strokeDasharray="4 3"/>}
+            {task === 1 && <path d="M109 189 Q149 187 202 190" stroke="#ffe644" strokeWidth="15"
+              strokeOpacity=".62" strokeLinecap="round" style={{ mixBlendMode: "multiply" }}/>}
+            {task === 2 && <g fill="none" stroke="#8840a7" strokeWidth="1.6" strokeLinecap="round">
+              <ellipse cx="232" cy="142" rx="16" ry="6" /><ellipse cx="41" cy="170" rx="16" ry="6" />
+            </g>}
+          </svg>
+          <figcaption className="guide-record"><span>Suggested annotation</span><span>{current.tool === "marker" ? "Highlighter" : "Pen"}</span></figcaption>
+        </figure>
+      </Guide>
+      <InkDemo exercise={exercise} />
+      <p className="page supporting notebook-tip">Your marks stay on this page until you reload. Use two fingers to scroll the notebook on a touch screen.</p>
 
       <section id="split-audio" aria-labelledby="split-audio-title" className="page product-section notebook-story reverse">
         <Reveal className="story-copy">
