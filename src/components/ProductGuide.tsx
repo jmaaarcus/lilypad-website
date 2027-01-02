@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
-import { ArrowRight, ArrowUp, ArrowUpRight, DownloadSimple } from "@phosphor-icons/react";
+import { ArrowRight, ArrowUp, DownloadSimple } from "@phosphor-icons/react";
+import { SampleActions, SampleLink } from "../reader/SampleLibrary";
+import { essays, type Product as App } from "../reader/samples";
 import "./product-guide.css";
 
 const products = {
@@ -8,29 +10,22 @@ const products = {
   koala: { name: "Koala", path: "/koala/", role: "PDF delivery and tracing on the web" },
   lilypad: { name: "Lilypad", path: "/lilypad-website/", role: "Handwritten notes and PDF markup for Mac" },
 };
-type App = keyof typeof products;
-
-const titles: Record<App, string> = {
-  yeet: "Nodal domains of Dirichlet eigenfunctions on the unit disk",
-  elan: "What an avoided crossing reveals about a two-level system",
-  koala: "Resolving a second-order AB quartet in proton NMR",
-  lilypad: "Cyclic electron flow and the energy budget of carbon fixation",
-};
 
 function Essay({ app }: { app: App }) {
+  const item = essays[app];
   // The Lilypad Pages site also builds independently of the portfolio.
   const base = app === "lilypad" ? products.lilypad.path : "/tours/" + app + "/";
   return (
     <aside id="essay" className="wrap sample-essay" aria-labelledby="essay-title">
-      <img width="114" height="161" loading="lazy" src={base + "chapter.png"} alt="" />
+      <SampleLink item={item} className="essay-thumbnail">
+        <img width="114" height="161" loading="lazy" src={base + "chapter.png"} alt={"Read " + item.title} />
+      </SampleLink>
       <div className="essay-caption">
-        <p>Sample essay · 2 chapters · 4 pages</p>
-        <h3 id="essay-title">{titles[app]}</h3>
+        <p>Sample essay · 2 chapters · {item.pages} pages</p>
+        <h3 id="essay-title"><SampleLink item={item}>{item.title}</SampleLink></h3>
       </div>
       <div className="guide-action">
-        <a className="navlink" href={base + "essay.pdf"} target="_blank" rel="noreferrer">
-          Read the essay <ArrowUpRight weight="bold" aria-hidden />
-        </a>
+        <SampleActions item={item}>Read the essay</SampleActions>
         {app === "yeet" && <a className="navlink" href={base + "essay-source.zip"} download>
           XeLaTeX source <DownloadSimple weight="bold" aria-hidden />
         </a>}

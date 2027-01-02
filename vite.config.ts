@@ -44,5 +44,15 @@ function legalPages(): Plugin {
 
 export default defineConfig({
   base: BASE_PATH,
+  build: {
+    rolldownOptions: {
+      output: {
+        // Match the portfolio worker extension on the separate GitHub Pages site.
+        assetFileNames: ({ names }) => names.includes("pdf.worker.min.mjs")
+          ? "assets/pdf.worker-[hash].js"
+          : "assets/[name]-[hash][extname]",
+      },
+    },
+  },
   plugins: [react(), tailwindcss(), legalPages()],
 });

@@ -161,3 +161,14 @@
   .site-header:has(a[href="#essay"]) .back-home .long-label { display: none; }
   .site-header:has(a[href="#essay"]) .back-home .short-label { display: inline; }
 }
+.sample-links, .sample-links a { display: inline-flex; align-items: center; }
+.sample-links { gap: .2rem; font-weight: 500; font-size: .95rem; }
+.sample-links a { min-height: 44px; gap: .52rem; }
+.sample-links svg { width: 1.15rem; height: 1.15rem; flex: none; }
+.sample-download { justify-content: center; min-width: 44px; border-radius: 50%; }
+.sample-download:is(:hover,:focus-visible) { background: #1919120d; }
+.essay-thumbnail img { margin: auto; }
+.essay-caption h3 a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .14em; }
+@media (max-width: 430px) {
+  .sample-links { font-size: .86rem; }
+}

@@ -1,8 +1,9 @@
-import { ArrowLeft, ArrowRight, DownloadSimple, Leaf, ShieldCheck, Waveform } from "@phosphor-icons/react";
+import { ArrowLeft, ArrowRight, Leaf, ShieldCheck, Waveform } from "@phosphor-icons/react";
 import { motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
 import { Link } from "react-router";
-import { asset } from "../content/site";
+import { SampleActions } from "../reader/SampleLibrary";
+import { notebook } from "../reader/samples";
 import { Guide } from "./ProductGuide";
 import { SHOTS } from "../content/screenshots";
 import { Device } from "./Device";
@@ -117,7 +118,7 @@ export function NotebookDemos() {
         items={exercises} selected={task} onSelect={select}
         action={<>
           <a className="navlink" href="#notebook" onClick={() => load({ ...current })}>Try on page {current.page + 1} <ArrowRight weight="bold"/></a>
-          <a className="navlink" href={asset("Photosynthesis.pdf")} download>Notebook · PDF <DownloadSimple weight="bold"/></a>
+          <SampleActions item={notebook}>Read notebook</SampleActions>
         </>}>
         <figure className="guide-sheet botany-sheet">
           <div className="guide-byline"><span>{sheet.title}</span><span>Page {current.page + 1} of {sheets.length}</span></div>
